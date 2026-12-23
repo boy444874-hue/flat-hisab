@@ -1,0 +1,2869 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>फ्ल्याट हिसाब - ५ साथी स्मार्ट फ्ल्याट एप</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --accent: #f59e0b;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --info: #2563eb;
+      --info-bg: #dbeafe;
+      --purple: #7c3aed;
+      --purple-bg: #ede9fe;
+      --wa: #16a34a;
+      --bg: #f1f5f9;
+      --outer-bg: #e2e8f0;
+      --card: #ffffff;
+      --card-soft: #f8fafc;
+      --text: #0f172a;
+      --text-soft: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --day-bg: #e2e8f0;
+      --day-today-bg: #ccfbf1;
+      --day-today-text: #115e59;
+      --notice-bg: linear-gradient(135deg, #fffbeb, #fef3c7);
+      --notice-border: #fcd34d;
+      --notice-text: #78350f;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    body.dark {
+      --primary: #14b8a6;
+      --primary-dark: #0f766e;
+      --primary-light: rgba(20, 184, 166, 0.18);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.18);
+      --success: #4ade80;
+      --success-bg: rgba(34, 197, 94, 0.18);
+      --info: #60a5fa;
+      --info-bg: rgba(59, 130, 246, 0.18);
+      --purple: #a78bfa;
+      --purple-bg: rgba(139, 92, 246, 0.18);
+      --bg: #0b1120;
+      --outer-bg: #020617;
+      --card: #111827;
+      --card-soft: #1e293b;
+      --text: #f1f5f9;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --border: #1f2937;
+      --day-bg: #1e293b;
+      --day-today-bg: rgba(20, 184, 166, 0.18);
+      --day-today-text: #5eead4;
+      --notice-bg: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(180, 83, 9, 0.14));
+      --notice-border: rgba(251, 191, 36, 0.45);
+      --notice-text: #fde68a;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      background: var(--outer-bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      line-height: 1.45;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 112px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.16);
+    }
+
+    /* Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, #0f766e, #115e59);
+      color: #fff;
+      padding: 12px 14px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 14px rgba(15, 118, 110, 0.28);
+    }
+    body.dark .top-bar {
+      background: linear-gradient(135deg, #0f172a, #115e59);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .brand-info h1 { font-size: 0.98rem; font-weight: 800; line-height: 1.25; }
+    .user-sub { font-size: 0.73rem; opacity: 0.92; margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      cursor: pointer;
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; }
+    .sync-dot.cloud { background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+    .sync-dot.syncing { background: #38bdf8; animation: pulse 0.85s infinite; }
+    .sync-dot.error { background: #f87171; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.4;transform:scale(0.75);} }
+
+    .icon-btn {
+      width: 33px; height: 33px; border-radius: 10px; border: none;
+      background: rgba(255,255,255,0.16); color: #fff; font-size: 0.96rem;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:active { transform: scale(0.93); }
+
+    .main-content { padding: 13px 13px 18px; }
+    .tab-pane { display: none; animation: fadeIn 0.16s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 0.91rem; font-weight: 800; color: var(--text);
+      margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    /* Low Balance Alert Banner */
+    .low-bal-banner {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #fff;
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.28);
+      animation: fadeIn 0.2s ease;
+    }
+    .low-bal-banner .lb-text { font-size: 0.78rem; font-weight: 700; line-height: 1.35; }
+    .low-bal-btn {
+      background: #fff; color: #b91c1c; border: none; border-radius: 9px;
+      padding: 6px 10px; font-family: inherit; font-size: 0.73rem; font-weight: 800;
+      cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Top Pinned Notice Board Box */
+    .notice-box {
+      background: var(--notice-bg);
+      border: 1.5px solid var(--notice-border);
+      border-radius: 16px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 12px rgba(245, 158, 11, 0.12);
+    }
+    .notice-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .notice-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--notice-text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .notice-add-btn {
+      background: rgba(245, 158, 11, 0.22);
+      color: var(--notice-text);
+      border: 1px solid var(--notice-border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .notice-list { display: flex; flex-direction: column; gap: 6px; }
+    .notice-item {
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.79rem;
+      color: #1e293b;
+    }
+    body.dark .notice-item {
+      background: rgba(15, 23, 42, 0.65);
+      color: #f8fafc;
+    }
+    .notice-item-meta { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+    .notice-del {
+      background: none; border: none; color: var(--muted); font-size: 0.85rem;
+      cursor: pointer; padding: 0 3px; line-height: 1;
+    }
+    .notice-empty { font-size: 0.76rem; color: var(--notice-text); opacity: 0.88; }
+
+    /* Hero Balance */
+    .hero-card {
+      background: linear-gradient(145deg, #0f172a, #1e293b);
+      color: #fff;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::after {
+      content: ""; position: absolute; top: -38px; right: -38px; width: 120px; height: 120px;
+      border-radius: 50%; background: rgba(20, 184, 166, 0.14); pointer-events: none;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .hero-label { font-size: 0.77rem; color: #cbd5e1; font-weight: 600; }
+    .month-select {
+      background: rgba(255,255,255,0.13); color: #fff; border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 8px; padding: 4px 8px; font-size: 0.73rem; font-family: inherit; outline: none;
+    }
+    .month-select option { color: #0f172a; background: #fff; }
+    .hero-balance { font-size: 1.95rem; font-weight: 800; color: #5eead4; margin: 2px 0 4px; letter-spacing: -0.02em; }
+    .hero-balance.negative { color: #fca5a5; }
+    .hero-sub-badge {
+      display: inline-block; font-size: 0.71rem; padding: 3px 9px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.2); color: #fde68a; margin-bottom: 6px;
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 9px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.12);
+    }
+    .hero-stat-label { font-size: 0.67rem; color: #94a3b8; display: block; }
+    .hero-stat-val { font-size: 0.89rem; font-weight: 700; margin-top: 2px; display: block; }
+
+    /* Today Strip */
+    .today-strip {
+      background: var(--card);
+      border: 1.5px solid var(--primary);
+      border-radius: 15px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Top Smart Action Hub (3x2 Buttons) */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .hub-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 10px 6px 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      position: relative;
+      box-shadow: var(--shadow);
+      transition: transform 0.1s ease;
+    }
+    .hub-btn:active { transform: scale(0.95); }
+    .hub-ico {
+      width: 36px; height: 36px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.15rem;
+    }
+    .hub-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 0.61rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+    }
+    .hub-badge.ok { background: var(--success); }
+
+    /* Meal Toggle Card */
+    .meal-count-pill {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .meal-toggle-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .meal-btn {
+      border: 1.5px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text-soft);
+      border-radius: 11px;
+      padding: 7px 4px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .meal-btn.active-home { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .meal-btn.active-out { background: rgba(245, 158, 11, 0.18); border-color: #f59e0b; color: #d97706; }
+    .meal-btn.active-away { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+
+    .meal-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .meal-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .meal-chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .meal-chip.st-home .dot { background: #16a34a; }
+    .meal-chip.st-out .dot { background: #f59e0b; }
+    .meal-chip.st-away .dot { background: #dc2626; }
+
+    /* Duty Roster Grid */
+    .duty-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .duty-tile {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+    .duty-task { font-size: 0.71rem; color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 4px; }
+    .duty-person { font-size: 0.84rem; font-weight: 800; color: var(--text); margin-top: 3px; }
+    .duty-tile.is-me { border-color: var(--primary); background: var(--primary-light); }
+
+    /* Chart Card */
+    .chart-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .donut-box {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      flex-shrink: 0;
+      margin: 0 auto;
+    }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+    .donut-center small { font-size: 0.65rem; color: var(--muted); font-weight: 700; }
+    .donut-center strong { font-size: 0.84rem; font-weight: 800; color: var(--text); }
+    .chart-legend { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 7px; }
+    .legend-item { font-size: 0.75rem; }
+    .legend-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .legend-name { display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--text); }
+    .legend-swatch { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+    .legend-bar { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .legend-bar-fill { height: 100%; border-radius: 999px; }
+
+    /* Day Group Header */
+    .day-group { margin-bottom: 13px; }
+    .day-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 11px; background: var(--day-bg); border-radius: 10px;
+      margin-bottom: 8px; font-size: 0.78rem; font-weight: 800; color: var(--text);
+    }
+    .day-header.is-today {
+      background: var(--day-today-bg); color: var(--day-today-text); border: 1px solid rgba(20, 184, 166, 0.35);
+    }
+
+    /* Transactions */
+    .tx-list { display: flex; flex-direction: column; gap: 8px; }
+    .tx-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 11px 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .tx-left { display: flex; gap: 10px; min-width: 0; flex: 1; }
+    .tx-cat-icon {
+      width: 38px; height: 38px; border-radius: 11px; background: var(--card-soft);
+      display: flex; align-items: center; justify-content: center; font-size: 1.12rem; flex-shrink: 0;
+    }
+    .tx-info { min-width: 0; flex: 1; }
+    .tx-title { font-size: 0.89rem; font-weight: 800; color: var(--text); word-break: break-word; }
+    .tx-by { font-size: 0.75rem; font-weight: 700; color: var(--primary); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 5px; }
+    .tx-meta { font-size: 0.71rem; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.66rem; font-weight: 700; }
+    .badge-fund { background: var(--primary-light); color: var(--primary); }
+    .badge-personal { background: rgba(245, 158, 11, 0.18); color: #d97706; }
+    .badge-deposit { background: var(--success-bg); color: var(--success); }
+
+    .tx-right { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .tx-amount { font-size: 0.93rem; font-weight: 800; color: var(--danger); }
+    .tx-amount.positive { color: var(--success); }
+    .tx-btns { display: flex; gap: 4px; }
+    .mini-act {
+      background: var(--card-soft); border: 1px solid var(--border); border-radius: 7px;
+      padding: 3px 7px; font-size: 0.71rem; cursor: pointer; color: var(--text-soft); font-family: inherit; font-weight: 700;
+    }
+    .mini-act.del:hover { background: var(--danger-bg); color: var(--danger); }
+
+    /* Member Bars & Cards */
+    .member-bar-item { margin-bottom: 10px; }
+    .member-bar-item:last-child { margin-bottom: 0; }
+    .member-bar-head { display: flex; justify-content: space-between; font-size: 0.79rem; margin-bottom: 4px; gap: 6px; }
+    .bar-track { height: 8px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #0d9488, #14b8a6); border-radius: 999px; }
+
+    .member-card { border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 9px; background: var(--card-soft); }
+    .member-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .member-name-wrap { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.89rem; }
+    .avatar {
+      width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #fff;
+      font-size: 0.82rem; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+    .status-pill { font-size: 0.71rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .status-plus { background: var(--success-bg); color: var(--success); }
+    .status-minus { background: var(--danger-bg); color: var(--danger); }
+    .status-even { background: var(--border); color: var(--text-soft); }
+    .member-stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 0.72rem;
+      background: var(--card); padding: 8px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .ms-label { color: var(--muted); display: block; }
+    .ms-val { font-weight: 700; font-size: 0.82rem; }
+
+    /* Search Insight Banner */
+    .search-insight {
+      background: var(--info-bg);
+      color: var(--info);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    /* Fixed Bills */
+    .bill-item {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .bill-item.paid { border-color: rgba(22, 163, 74, 0.45); }
+
+    /* Settle Up Transfer Card */
+    .transfer-card {
+      background: var(--card-soft);
+      border: 1.5px solid var(--primary);
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .transfer-arrow { font-size: 0.82rem; font-weight: 800; color: var(--text); }
+    .transfer-amt { font-size: 0.95rem; font-weight: 800; color: var(--primary); white-space: nowrap; }
+
+    /* Inputs & Buttons */
+    .filter-row { display: flex; gap: 7px; margin-bottom: 9px; }
+    .input, .select {
+      width: 100%; padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 11px;
+      font-family: inherit; font-size: 0.86rem; color: var(--text); background: var(--card); outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.16); }
+
+    .pills-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 9px; scrollbar-width: none; }
+    .pills-scroll::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      white-space: nowrap; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-family: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .filter-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 14px; border-radius: 12px; border: none; font-family: inherit;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: #0f766e; color: #fff; width: 100%; }
+    .btn-wa { background: #16a34a; color: #fff; width: 100%; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-soft { background: var(--card-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.73rem; border-radius: 9px; }
+
+    /* Multi-item rows */
+    .multi-row {
+      background: var(--card-soft); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; margin-bottom: 8px;
+    }
+    .multi-row-top { display: grid; grid-template-columns: 1.5fr 1fr; gap: 7px; margin-bottom: 7px; }
+    .multi-row-bot { display: flex; gap: 7px; align-items: center; }
+    .row-remove-btn {
+      width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(220,38,38,0.35);
+      background: var(--danger-bg); color: var(--danger); font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Shopping */
+    .shop-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card-soft); border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px; margin-bottom: 8px;
+    }
+
+    /* Bottom Nav (No Overlapping FAB!) */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px;
+      background: var(--card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 7px 4px 10px; z-index: 45; box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .nav-btn {
+      background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-family: inherit; font-size: 0.7rem; font-weight: 700; color: var(--muted); cursor: pointer; padding: 3px 2px;
+    }
+    .nav-btn .nav-ico { font-size: 1.25rem; }
+    .nav-btn.active { color: var(--primary); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.62); backdrop-filter: blur(3px);
+      z-index: 100; display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto;
+      background: var(--card); color: var(--text); border-radius: 22px 22px 0 0;
+      padding: 18px 16px 26px; border-top: 1px solid var(--border);
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 13px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .modal-header h2 { font-size: 0.98rem; font-weight: 800; }
+    .close-btn {
+      width: 32px; height: 32px; border-radius: 50%; border: none;
+      background: var(--card-soft); color: var(--text); font-size: 1.05rem; cursor: pointer;
+    }
+    .form-group { margin-bottom: 10px; }
+    .form-label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--text-soft); margin-bottom: 4px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+    .segment-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; background: var(--card-soft);
+      padding: 4px; border-radius: 12px; margin-bottom: 13px; gap: 4px;
+    }
+    .seg-btn {
+      border: none; background: transparent; padding: 8px; border-radius: 9px;
+      font-family: inherit; font-size: 0.78rem; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .seg-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+    /* Login */
+    .login-overlay {
+      position: fixed; inset: 0; background: linear-gradient(160deg, #0f766e, #0f172a);
+      z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+    }
+    .login-overlay.hidden { display: none; }
+    .login-card {
+      width: 100%; max-width: 410px; background: var(--card); color: var(--text); border-radius: 24px;
+      padding: 22px 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .login-logo {
+      width: 52px; height: 52px; border-radius: 16px; background: var(--primary-light);
+      color: var(--primary); display: flex; align-items: center; justify-content: center;
+      font-size: 1.65rem; margin: 0 auto 10px;
+    }
+    .member-pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 14px; }
+    .member-pick-btn {
+      padding: 10px 8px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--card-soft);
+      font-family: inherit; font-size: 0.82rem; font-weight: 700; color: var(--text); cursor: pointer;
+    }
+    .member-pick-btn:last-child:nth-child(odd) { grid-column: span 2; }
+    .member-pick-btn.selected {
+      background: var(--primary-light); border-color: var(--primary); color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.22);
+    }
+
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-80px);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 0.81rem; font-weight: 600; z-index: 300; transition: transform 0.25s ease;
+      max-width: 92%; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .info-box {
+      background: var(--primary-light); border: 1px solid rgba(20, 184, 166, 0.38); color: var(--text);
+      border-radius: 12px; padding: 10px 12px; font-size: 0.75rem; margin-bottom: 11px;
+    }
+    .warn-box {
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); color: var(--text);
+      border-radius: 12px; padding: 10px 12px; font-size: 0.75rem; margin-bottom: 11px;
+    }
+    .empty-state { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 0.83rem; }
+    .empty-state .big-ico { font-size: 1.9rem; margin-bottom: 6px; display: block; }
+
+    .pin-edit-row { display: grid; grid-template-columns: 1.7fr 1fr; gap: 7px; margin-bottom: 7px; }
+    .quick-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .quick-chip {
+      padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card-soft); color: var(--text-soft); font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .schedule-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; margin-top: 8px; }
+    .schedule-table th, .schedule-table td {
+      border: 1px solid var(--border); padding: 6px 5px; text-align: left;
+    }
+    .schedule-table th { background: var(--card-soft); font-weight: 800; }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="login-overlay">
+    <div class="login-card">
+      <div class="login-logo">🏠</div>
+      <h2 id="login-flat-name" style="text-align:center;font-size:1.18rem;font-weight:800;">हाम्रो फ्ल्याट (५ साथी)</h2>
+      <p style="text-align:center;font-size:0.78rem;color:var(--muted);margin-top:2px;">आफ्नो नाम छान्नुहोस् र व्यक्तिगत पिन हाली लगइन गर्नुहोस्</p>
+
+      <div id="login-cloud-banner" style="text-align:center;margin-top:8px;"></div>
+      <div id="login-member-grid" class="member-pick-grid"></div>
+
+      <div class="form-group">
+        <label class="form-label">तपाईंको पिन (PIN) <span id="login-pin-hint" style="color:var(--primary);font-weight:600;"></span></label>
+        <input type="password" id="login-pin" class="input" inputmode="numeric" maxlength="8" placeholder="पिन हाल्नुहोस्" onkeydown="if(event.key==='Enter') handleLogin()" />
+      </div>
+
+      <button class="btn btn-primary" onclick="handleLogin()">लगइन गर्नुहोस् ➔</button>
+
+      <div style="margin-top:12px;text-align:center;">
+        <button class="btn btn-soft btn-sm" onclick="openSettingsModal('cloud')">☁️ ५ मोबाइल लाइभ सिंक (Google Sheet URL)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-info">
+        <h1 id="header-flat-name">🏠 हाम्रो फ्ल्याट</h1>
+        <div class="user-sub">👤 <strong id="header-user-name">-</strong></div>
+      </div>
+      <div class="header-actions">
+        <button class="sync-pill" onclick="syncFromCloud(true)" title="ताजा डेटा तान्नुहोस्">
+          <span id="sync-dot" class="sync-dot"></span>
+          <span id="sync-label">लोकल</span>
+        </button>
+        <button id="theme-toggle-btn" class="icon-btn" onclick="toggleTheme()" title="डार्क / लाइट मोड">🌙</button>
+        <button class="icon-btn" onclick="openSettingsModal('general')" title="सेटिङ">⚙️</button>
+        <button class="icon-btn" onclick="handleLogout()" title="खाता परिवर्तन">🚪</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- TAB 1: HOME -->
+      <section id="tab-home" class="tab-pane active">
+        <div id="local-mode-banner" class="warn-box" style="display:none;">
+          ⚠️ अहिले <b>लोकल मोड</b>मा छ। ५ वटै मोबाइलमा लाइभ डेटा देखाउन माथिको <b>⚙️ ➔ ☁️ ५-मोबाइल सिंक</b> मा Google Sheet URL पेस्ट गर्नुहोस्।
+        </div>
+
+        <!-- 1. LOW BALANCE RED ALERT BANNER -->
+        <div id="low-balance-alert" class="low-bal-banner" style="display:none;">
+          <div class="lb-text" id="low-balance-msg">🚨 कमन एकाउन्टमा रकम कम भयो!</div>
+          <button class="low-bal-btn" onclick="openDepositModal('bulk')">💰 कोष थप्नुहोस्</button>
+        </div>
+
+        <!-- 2. TOP PINNED NOTICE BOARD BOX -->
+        <div class="notice-box">
+          <div class="notice-head">
+            <div class="notice-title">📌 फ्ल्याट सूचना पाटी <span id="notice-count-badge" style="opacity:0.75;font-size:0.72rem;"></span></div>
+            <button class="notice-add-btn" onclick="openNoticeModal()">＋ सूचना</button>
+          </div>
+          <div id="notice-board-list" class="notice-list"></div>
+        </div>
+
+        <!-- 3. HERO BALANCE CARD -->
+        <div class="hero-card">
+          <div class="hero-top">
+            <span class="hero-label">कमन एकाउन्टमा बाँकी रकम</span>
+            <select id="month-filter" class="month-select" onchange="renderAll()"></select>
+          </div>
+          <div id="hero-balance" class="hero-balance">रू 0</div>
+          <div id="hero-personal-note" class="hero-sub-badge" style="display:none;"></div>
+          <div class="hero-grid">
+            <div>
+              <span class="hero-stat-label">जम्मा कोष</span>
+              <span id="stat-total-deposit" class="hero-stat-val" style="color:#86efac;">रू 0</span>
+            </div>
+            <div>
+              <span class="hero-stat-label">जम्मा खर्च</span>
+              <span id="stat-total-expense" class="hero-stat-val" style="color:#fda4af;">रू 0</span>
+            </div>
+            <div>
+              <span class="hero-stat-label">प्रति व्यक्ति भाग</span>
+              <span id="stat-per-person" class="hero-stat-val" style="color:#fde68a;">रू 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. TODAY STRIP -->
+        <div class="today-strip">
+          <div>
+            <div style="font-size:0.73rem;color:var(--primary);font-weight:700;">📅 आजको जम्मा खर्च (<span id="today-date-label"></span>)</div>
+            <div style="font-size:1.06rem;font-weight:800;"><span id="today-total-val">रू 0</span> <span id="today-item-count" style="font-size:0.75rem;color:var(--muted);font-weight:600;">(0 सामान)</span></div>
+          </div>
+          <button class="btn btn-primary btn-sm" style="width:auto;" onclick="openExpenseModal()">＋ आजको खर्च</button>
+        </div>
+
+        <!-- 5. TOP SMART ACTION HUB (6 CLEAN BUTTONS) -->
+        <div class="hub-grid">
+          <button class="hub-btn" onclick="openExpenseModal()">
+            <div class="hub-ico" style="background:var(--danger-bg);">🛒</div>
+            <span>सामान चढाउनुहोस्</span>
+          </button>
+          <button class="hub-btn" onclick="openDepositModal('bulk')">
+            <div class="hub-ico" style="background:var(--success-bg);">💰</div>
+            <span>कोष जम्मा</span>
+          </button>
+          <button class="hub-btn" onclick="openBillsModal()">
+            <span id="bills-hub-badge" class="hub-badge" style="display:none;">0</span>
+            <div class="hub-ico" style="background:var(--purple-bg);">🧾</div>
+            <span>फिक्स बिल</span>
+          </button>
+          <button class="hub-btn" onclick="openSettleModal()">
+            <div class="hub-ico" style="background:var(--info-bg);">🤝</div>
+            <span>हिसाब फरफारक</span>
+          </button>
+          <button class="hub-btn" onclick="shareToWhatsApp()">
+            <div class="hub-ico" style="background:var(--success-bg);">💬</div>
+            <span>WhatsApp सेयर</span>
+          </button>
+          <button class="hub-btn" onclick="jumpToSearch()">
+            <div class="hub-ico" style="background:rgba(245,158,11,0.18);">🔍</div>
+            <span>सामान खोज्नुहोस्</span>
+          </button>
+        </div>
+
+        <!-- 6. MEAL TOGGLE CARD (आज खाना खाने संख्या) -->
+        <div class="card">
+          <div class="card-title">
+            <span>🍽️ आज खाना खाने संख्या</span>
+            <span id="meal-count-pill" class="meal-count-pill">५ / ५ जना</span>
+          </div>
+          <div class="meal-toggle-row">
+            <button type="button" id="my-meal-home" class="meal-btn" onclick="setMyMealStatus('home')">🏠 घरमै खान्छु</button>
+            <button type="button" id="my-meal-out" class="meal-btn" onclick="setMyMealStatus('out')">🍽️ आज बाहिर</button>
+            <button type="button" id="my-meal-away" class="meal-btn" onclick="setMyMealStatus('away')">🚌 घर गएको छु</button>
+          </div>
+          <div id="meal-member-chips" class="meal-chips"></div>
+        </div>
+
+        <!-- 7. DUTY / ROSTER CARD (आजको कामको पालो) -->
+        <div class="card">
+          <div class="card-title">
+            <span>🧹 आजको कामको पालो</span>
+            <button class="btn btn-soft btn-sm" onclick="openDutyModal()">⚙️ पालो मिलाउनुहोस्</button>
+          </div>
+          <div id="home-duty-grid" class="duty-grid"></div>
+        </div>
+
+        <!-- 8. EXPENSE DONUT & BAR CHART -->
+        <div class="card">
+          <div class="card-title">
+            <span>🍩 खर्चको चार्ट (वर्ग अनुसार)</span>
+            <span id="chart-period-label" style="font-size:0.72rem;color:var(--muted);">सबै समय</span>
+          </div>
+          <div id="expense-chart-area"></div>
+        </div>
+
+        <!-- 9. MEMBER SPENDING BARS -->
+        <div class="card">
+          <div class="card-title">
+            <span>📊 ५ जनाले कसले कति खर्च गर्यो?</span>
+            <span style="font-size:0.73rem;color:var(--muted);" id="home-expense-count">0 सामान</span>
+          </div>
+          <div id="home-member-bars"></div>
+        </div>
+
+        <!-- 10. RECENT GROUPED EXPENSES -->
+        <div class="card">
+          <div class="card-title">
+            <span>📅 आज र भर्खर किनिएका सामानहरु</span>
+            <button class="btn btn-soft btn-sm" onclick="switchTab('expenses')">सबै हेर्नुहोस्</button>
+          </div>
+          <div id="home-recent-grouped"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: EXPENSES (SEARCH, FILTER & DATE-WISE LIST) -->
+      <section id="tab-expenses" class="tab-pane">
+        <div class="pills-scroll" id="date-quick-pills">
+          <button type="button" class="filter-pill active" onclick="setQuickDate('ALL')">📅 सबै दिन</button>
+          <button type="button" class="filter-pill" onclick="setQuickDate('TODAY')">🟢 आजको मात्र</button>
+          <button type="button" class="filter-pill" onclick="setQuickDate('YESTERDAY')">🕒 हिजोको मात्र</button>
+        </div>
+
+        <div class="filter-row">
+          <input type="text" id="exp-search" class="input" placeholder="🔍 ग्यास, तरकारी, चामल वा नाम खोज्नुहोस्..." oninput="renderExpenses()" />
+          <input type="date" id="exp-exact-date" class="input" style="width:42%;" onchange="onExactDatePick()" title="निश्चित मिति छान्नुहोस्" />
+        </div>
+
+        <div class="filter-row">
+          <select id="exp-member-filter" class="select" onchange="renderExpenses()"></select>
+        </div>
+
+        <div id="exp-cat-pills" class="pills-scroll"></div>
+
+        <div id="search-insight-banner" class="search-insight" style="display:none;"></div>
+
+        <div class="card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.8rem;color:var(--muted);font-weight:700;">देखाइएको जम्मा खर्च (<span id="filtered-exp-count">0</span> सामान):</span>
+          <strong id="filtered-exp-total" style="font-size:1rem;color:var(--danger);">रू 0</strong>
+        </div>
+
+        <div id="expense-grouped-list"></div>
+      </section>
+
+      <!-- TAB 3: COMMON FUND & SETTLEMENT -->
+      <section id="tab-fund" class="tab-pane">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <button class="btn btn-success" onclick="openDepositModal('bulk')">➕ ५ जना बराबर जम्मा</button>
+          <button class="btn btn-outline" onclick="openDepositModal('single')">➕ १ जनाको जम्मा</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+          <button class="btn btn-primary" onclick="openSettleModal()">🤝 हिसाब फरफारक</button>
+          <button class="btn btn-soft" onclick="copyWhatsAppReport()">📋 रिपोर्ट कपी</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>👥 ५ साथीको हिसाब-किताब</span>
+            <span style="font-size:0.72rem;color:var(--muted);">बराबर भाग अनुसार</span>
+          </div>
+          <div id="member-settlement-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🏦 कमन एकाउन्ट जम्मा इतिहास</span>
+            <span id="deposit-count" style="font-size:0.73rem;color:var(--muted);">0 पटक</span>
+          </div>
+          <div id="deposit-list" class="tx-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SHOPPING LIST -->
+      <section id="tab-shopping" class="tab-pane">
+        <div class="card">
+          <div class="card-title">📝 किन्नुपर्ने सामान थप्नुहोस्</div>
+          <form onsubmit="handleAddShopping(event)">
+            <div class="form-group">
+              <input type="text" id="shop-item" class="input" required placeholder="के किन्नु छ? (जस्तै: २५ केजी चामल, ग्यास, तेल)" />
+            </div>
+            <div class="form-row-2" style="margin-bottom:10px;">
+              <input type="text" id="shop-qty" class="input" placeholder="परिमाण (जस्तै: २ लिटर)" />
+              <input type="number" id="shop-est" class="input" min="0" placeholder="अनुमानित रू (ऐच्छिक)" />
+            </div>
+            <button type="submit" class="btn btn-primary">➕ लिस्टमा थप्नुहोस्</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🛍️ किन्न बाँकी सामानहरु</span>
+            <span id="shop-count" style="font-size:0.73rem;color:var(--muted);">0 सामान</span>
+          </div>
+          <div id="shopping-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="nav-ico">🏠</span><span>होम</span></button>
+      <button class="nav-btn" data-tab="expenses" onclick="switchTab('expenses')"><span class="nav-ico">🧾</span><span>दैनिक खर्च</span></button>
+      <button class="nav-btn" data-tab="fund" onclick="switchTab('fund')"><span class="nav-ico">🏦</span><span>कोष / हिसाब</span></button>
+      <button class="nav-btn" data-tab="shopping" onclick="switchTab('shopping')"><span class="nav-ico">🛍️</span><span>सामान लिस्ट</span></button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: ADD / EDIT EXPENSE -->
+  <div id="expense-modal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'expense-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="exp-modal-title">🛒 किनेको सामान चढाउनुहोस्</h2>
+        <button class="close-btn" onclick="closeModal('expense-modal')">✕</button>
+      </div>
+      <form id="expense-form" onsubmit="handleSaveExpense(event)">
+        <input type="hidden" id="exp-edit-id" value="" />
+        <input type="hidden" id="exp-from-shop-id" value="" />
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">किनिएको मिति *</label>
+            <input type="date" id="exp-date" class="input" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">कसले किन्यो?</label>
+            <select id="exp-spent-by" class="select"></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">पैसा कहाँबाट तिरियो?</label>
+          <select id="exp-source" class="select">
+            <option value="fund">🏦 कमन एकाउन्टबाट (Common Fund)</option>
+            <option value="personal">👛 आफ्नै खल्तीबाट (पछि हिसाब मिलाउने)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">सामान र मूल्य (एकैपटक १ वा धेरै सामान राख्न मिल्छ) *</label>
+          <div id="multi-items-container"></div>
+          <button type="button" id="add-more-item-btn" class="btn btn-outline btn-sm" style="width:100%;margin-top:2px;" onclick="addExpenseItemRow()">
+            ＋ अर्को सामान थप्नुहोस् (सोही मितिको)
+          </button>
+        </div>
+
+        <div style="background:var(--primary-light);border:1px solid rgba(20,184,166,0.35);border-radius:10px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;font-size:0.84rem;font-weight:800;color:var(--primary);">
+          <span>जम्मा रकम:</span>
+          <span id="multi-total-val">रू 0</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">थप विवरण / पसलको नाम (ऐच्छिक)</label>
+          <input type="text" id="exp-note" class="input" placeholder="जस्तै: तरकारी पसल, भाटभटेनी..." />
+        </div>
+
+        <button type="submit" id="save-exp-btn" class="btn btn-primary">💾 लाइभ सेभ गर्नुहोस्</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DEPOSIT -->
+  <div id="deposit-modal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'deposit-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>💰 कमन एकाउन्टमा पैसा जम्मा</h2>
+        <button class="close-btn" onclick="closeModal('deposit-modal')">✕</button>
+      </div>
+      <div class="segment-tabs">
+        <button type="button" id="dep-tab-bulk" class="seg-btn active" onclick="setDepositMode('bulk')">५ जना बराबर जम्मा</button>
+        <button type="button" id="dep-tab-single" class="seg-btn" onclick="setDepositMode('single')">१ जनाको जम्मा</button>
+      </div>
+      <form onsubmit="handleSaveDeposit(event)">
+        <div id="dep-bulk-info" class="info-box">पाँचै जना साथीको नाममा एकैपटक बराबर रकम कमन एकाउन्टमा जम्मा हुन्छ।</div>
+        <div id="dep-single-member-wrap" class="form-group" style="display:none;">
+          <label class="form-label">कसले जम्मा गर्यो?</label>
+          <select id="dep-member" class="select"></select>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" id="dep-amt-label">प्रति व्यक्ति रकम (रू.) *</label>
+            <input type="number" id="dep-amount" class="input" required min="1" step="any" placeholder="जस्तै: 3000" oninput="updateBulkPreview()" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">मिति *</label>
+            <input type="date" id="dep-date" class="input" required />
+          </div>
+        </div>
+        <div id="dep-bulk-preview" style="font-size:0.82rem;font-weight:700;color:var(--success);margin-bottom:10px;"></div>
+        <div class="form-group">
+          <label class="form-label">विवरण (ऐच्छिक)</label>
+          <input type="text" id="dep-note" class="input" placeholder="जस्तै: पुस महिनाको कोष जम्मा" />
+        </div>
+        <button type="submit" id="save-dep-btn" class="btn btn-primary">✅ कोषमा जम्मा गर्नुहोस्</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADD NOTICE -->
+  <div id="notice-modal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'notice-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>📌 सूचना पाटीमा सन्देश पिन गर्नुहोस्</h2>
+        <button class="close-btn" onclick="closeModal('notice-modal')">✕</button>
+      </div>
+      <div class="quick-chip-row">
+        <button type="button" class="quick-chip" onclick="fillNotice('💧 आज बेलुका पानी आउँछ, ट्याङ्की भर्नुपर्छ।')">💧 पानी आउँछ</button>
+        <button type="button" class="quick-chip" onclick="fillNotice('🔥 ग्यास सकिन लाग्यो, अर्डर गर्नुपर्छ।')">🔥 ग्यास सकियो</button>
+        <button type="button" class="quick-chip" onclick="fillNotice('🏠 भोलि घरबेटी आउँदै हुनुहुन्छ।')">🏠 घरबेटी आउँदै</button>
+        <button type="button" class="quick-chip" onclick="fillNotice('🗑️ आज फोहोरको गाडी आउँछ, फोहोर बाहिर राखौँ।')">🗑️ फोहोरको गाडी</button>
+      </div>
+      <form onsubmit="handleAddNotice(event)">
+        <div class="form-group">
+          <label class="form-label">छोटो सूचना लेख्नुहोस् *</label>
+          <input type="text" id="notice-input" class="input" required maxlength="140" placeholder="जस्तै: आज बेलुका पानी आउँछ..." />
+        </div>
+        <button type="submit" id="save-notice-btn" class="btn btn-primary">📌 माथि पिन गर्नुहोस्</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: FIXED BILLS -->
+  <div id="bills-modal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'bills-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>🧾 मासिक फिक्स बिलहरु</h2>
+        <button class="close-btn" onclick="closeModal('bills-modal')">✕</button>
+      </div>
+      <div class="filter-row" style="align-items:center;">
+        <label style="font-size:0.78rem;font-weight:700;white-space:nowrap;">महिना छान्नुहोस्:</label>
+        <input type="month" id="bills-month-input" class="input" onchange="renderBillsModal()" />
+      </div>
+
+      <div id="bills-summary-bar" class="info-box" style="display:flex;justify-content:space-between;font-weight:700;"></div>
+      <div id="bills-list-wrap"></div>
+
+      <!-- Inline Pay Bill Sub-form -->
+      <div id="pay-bill-box" style="display:none;background:var(--card-soft);border:1.5px solid var(--primary);border-radius:14px;padding:12px;margin:10px 0;">
+        <div style="font-weight:800;font-size:0.86rem;margin-bottom:8px;" id="pay-bill-title">बिल तिरेको रेकर्ड</div>
+        <input type="hidden" id="pay-bill-id" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">तिरेको रकम (रू.) *</label>
+            <input type="number" id="pay-bill-amt" class="input" min="1" step="any" placeholder="जस्तै: 1500" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">तिरेको मिति</label>
+            <input type="date" id="pay-bill-date" class="input" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">कसले तिर्यो?</label>
+            <select id="pay-bill-by" class="select"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">कहाँबाट तिरियो?</label>
+            <select id="pay-bill-src" class="select">
+              <option value="fund">🏦 कमन एकाउन्ट</option>
+              <option value="personal">👛 आफ्नै खल्ती</option>
+            </select>
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:7px;font-size:0.78rem;font-weight:700;margin-bottom:10px;cursor:pointer;">
+          <input type="checkbox" id="pay-bill-add-exp" checked /> यो रकम दैनिक खर्चमा पनि स्वतः चढाउनुहोस्
+        </label>
+        <div style="display:flex;gap:7px;">
+          <button type="button" id="confirm-pay-bill-btn" class="btn btn-success" style="flex:2;" onclick="confirmPayBill()">✔ तिरियो सेभ गर्नुहोस्</button>
+          <button type="button" class="btn btn-soft" style="flex:1;" onclick="document.getElementById('pay-bill-box').style.display='none'">रद्द</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+        <div style="font-size:0.8rem;font-weight:800;margin-bottom:7px;">➕ नयाँ फिक्स बिल थप्नुहोस्</div>
+        <div class="filter-row">
+          <input type="text" id="new-bill-name" class="input" placeholder="बिलको नाम (जस्तै: खानेपानी जार)" />
+          <input type="number" id="new-bill-amt" class="input" style="width:38%;" placeholder="अनुमानित रू." />
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="handleAddBillTemplate()">➕ बिल सूचीमा थप्नुहोस्</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: SETTLE UP (हिसाब फरफारक) -->
+  <div id="settle-modal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'settle-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>🤝 हिसाब फरफारक (Settle Up)</h2>
+        <button class="close-btn" onclick="closeModal('settle-modal')">✕</button>
+      </div>
+      <div id="settle-content"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+        <button class="btn btn-wa" onclick="shareToWhatsApp()">💬 WhatsApp पठाउनुहोस्</button>
+        <button class="btn btn-soft" onclick="copyWhatsAppReport()">📋 रिपोर्ट कपी</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: DUTY ROSTER -->
+  <div id="duty-modal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'duty-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>🧹 कामको पालो व्यवस्थापन (Duty Roster)</h2>
+        <button class="close-btn" onclick="closeModal('duty-modal')">✕</button>
+      </div>
+      <div class="info-box">
+        हरेक दिन राति १२ बजेपछि कामको पालो ५ जना साथीमाझ <b>आफैं रोटेट (अटो-चेन्ज)</b> हुन्छ। आवश्यक परे आजको पालो तलबाट हातैले बदल्न वा सार्न मिल्छ।
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="shiftDutyOffset(-1)">⬅ अघिल्लो पालो</button>
+        <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="shiftDutyOffset(1)">अर्को पालो सार्नुहोस् ➔</button>
+      </div>
+
+      <div style="font-size:0.82rem;font-weight:800;margin-bottom:7px;">आजको पालो छान्नुहोस् (<span id="duty-today-lbl"></span>):</div>
+      <div id="duty-override-form"></div>
+      <button type="button" class="btn btn-primary" style="margin-top:6px;margin-bottom:14px;" onclick="saveDutyOverrides()">💾 आजको पालो सेभ गर्नुहोस्</button>
+
+      <div style="font-size:0.82rem;font-weight:800;margin-bottom:4px;">📅 आगामी ५ दिनको अटो तालिका:</div>
+      <div style="overflow-x:auto;">
+        <table class="schedule-table" id="duty-schedule-table"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: SETTINGS & CLOUD SYNC -->
+  <div id="settings-modal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'settings-modal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>⚙️ सेटिङ र ५-मोबाइल सिंक</h2>
+        <button class="close-btn" onclick="closeModal('settings-modal')">✕</button>
+      </div>
+      <div class="segment-tabs">
+        <button type="button" id="set-tab-general" class="seg-btn active" onclick="setSettingsTab('general')">👥 ५ साथी, पिन र सीमा</button>
+        <button type="button" id="set-tab-cloud" class="seg-btn" onclick="setSettingsTab('cloud')">☁️ ५-मोबाइल सिंक</button>
+      </div>
+
+      <div id="settings-general-pane">
+        <form onsubmit="handleSaveConfig(event)">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">फ्ल्याटको नाम</label>
+              <input type="text" id="cfg-flat-name" class="input" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">कम रकम चेतावनी सीमा (रू.)</label>
+              <input type="number" id="cfg-low-limit" class="input" min="0" step="100" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">५ जना साथीको नाम र व्यक्तिगत पिन (PIN)</label>
+            <div id="cfg-members-wrap"></div>
+          </div>
+          <button type="submit" id="save-cfg-btn" class="btn btn-primary">💾 सेटिङ सेभ गर्नुहोस्</button>
+        </form>
+        <div style="margin-top:13px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px;">
+          <button class="btn btn-soft btn-sm" style="flex:1;" onclick="exportCSV()">📥 Excel/CSV डाउनलोड</button>
+          <button class="btn btn-soft btn-sm" style="flex:1;" onclick="copyWhatsAppReport()">📋 रिपोर्ट कपी</button>
+        </div>
+      </div>
+
+      <div id="settings-cloud-pane" style="display:none;">
+        <div class="info-box">
+          Google Sheet को <b>Extensions ➔ Apps Script ➔ Deploy ➔ Web app</b> बाट आएको <b>/exec</b> URL यहाँ पेस्ट गर्नुहोस्। त्यसपछि खर्च, सूचना पाटी, खाना संख्या, कामको पालो र फिक्स बिल सबै ५ वटै मोबाइलमा लाइभ सिंक हुन्छन्।
+        </div>
+        <div class="form-group">
+          <label class="form-label">Google Apps Script Web App URL</label>
+          <input type="url" id="cloud-api-url" class="input" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button type="button" class="btn btn-primary" style="flex:2;" onclick="saveCloudUrl()">🔗 जडान र सिंक गर्नुहोस्</button>
+          <button type="button" class="btn btn-soft" style="flex:1;" onclick="disconnectCloud()">हटाउनुहोस्</button>
+        </div>
+        <div id="share-link-box" style="display:none;margin-bottom:12px;">
+          <button type="button" class="btn btn-outline" style="width:100%;" onclick="copyShareLink()">📲 बाँकी ४ साथीलाई पठाउने अटो-कनेक्ट लिंक कपी</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    // वैकल्पिक (अटो-कनेक्टको लागि): तपाईंको Google Apps Script को
+    // /exec URL यहाँ खाली कोटेशनभित्र एकपटक पेस्ट गर्नुहोस्:
+    // ============================================================
+    const DEFAULT_CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbwhUaRHlmhDFLPwPVRQY5Pgso7g47aESTHsIVbta1s7HWeNnb7Su2HUYspylLSfAgEFvQ/exec";
+
+    const STORAGE_KEYS = {
+      DATA: "flat_hisab_5friends_v3",
+      API_URL: "flat_hisab_api_url_v3",
+      USER: "flat_hisab_logged_user_v3",
+      THEME: "flat_hisab_theme_v1"
+    };
+
+    const CAT_ICONS = {
+      "तरकारी / दूध": "🥬",
+      "रासन / चामल": "🍚",
+      "ग्यास / बिजुली / पानी": "🔥",
+      "भाडा / इन्टरनेट": "🏠",
+      "सरसफाइ / घरायसी": "🧼",
+      "अन्य": "📦"
+    };
+
+    const CAT_COLORS = {
+      "तरकारी / दूध": "#16a34a",
+      "रासन / चामल": "#f59e0b",
+      "ग्यास / बिजुली / पानी": "#ef4444",
+      "भाडा / इन्टरनेट": "#3b82f6",
+      "सरसफाइ / घरायसी": "#8b5cf6",
+      "अन्य": "#64748b"
+    };
+
+    const DEFAULT_PINS = {
+      "बिनोद पन्त": "1111",
+      "कबिता भट्ट": "2222",
+      "दिया जोशी": "3333",
+      "धनमती भट्टराई": "4444",
+      "किरण बहादुर पुजारा": "5555"
+    };
+
+    const DEFAULT_DUTY_TASKS = [
+      { id: "cook", name: "खाना पकाउने", icon: "🍳", shift: 0 },
+      { id: "dish", name: "भाँडा माझ्ने", icon: "🍽️", shift: 1 },
+      { id: "clean", name: "भान्सा / ट्वाइलेट सफा", icon: "🧹", shift: 2 },
+      { id: "trash", name: "फोहोर फाल्ने", icon: "🗑️", shift: 3 }
+    ];
+
+    const DEFAULT_BILL_TEMPLATES = [
+      { id: "rent", name: "कोठाभाडा", icon: "🏠", defaultAmount: 0, cat: "भाडा / इन्टरनेट" },
+      { id: "elec", name: "बिजुली बिल", icon: "⚡", defaultAmount: 0, cat: "ग्यास / बिजुली / पानी" },
+      { id: "water", name: "पानी बिल", icon: "💧", defaultAmount: 0, cat: "ग्यास / बिजुली / पानी" },
+      { id: "wifi", name: "वाइफाइ (Wi-Fi)", icon: "📶", defaultAmount: 0, cat: "भाडा / इन्टरनेट" },
+      { id: "waste", name: "फोहोर शुल्क", icon: "🗑️", defaultAmount: 0, cat: "सरसफाइ / घरायसी" }
+    ];
+
+    function getDateOffsetStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function getTodayStr() { return getDateOffsetStr(0); }
+    function getYesterdayStr() { return getDateOffsetStr(-1); }
+
+    function createDefaultConfig() {
+      const members = ["बिनोद पन्त", "कबिता भट्ट", "दिया जोशी", "धनमती भट्टराई", "किरण बहादुर पुजारा"];
+      const mealStatus = {};
+      members.forEach(m => { mealStatus[m] = "home"; });
+      return {
+        flatName: "हाम्रो फ्ल्याट (५ साथी)",
+        members,
+        pins: { ...DEFAULT_PINS },
+        lowBalanceLimit: 1000,
+        notices: [],
+        meals: { date: getTodayStr(), status: mealStatus },
+        duty: { startDate: "2026-12-23", offset: 0, tasks: structuredClone(DEFAULT_DUTY_TASKS), overrides: {} },
+        bills: { templates: structuredClone(DEFAULT_BILL_TEMPLATES), payments: {} }
+      };
+    }
+
+    const DEFAULT_STATE = {
+      config: createDefaultConfig(),
+      deposits: [],
+      expenses: [],
+      shopping: []
+    };
+
+    let state = loadLocalState();
+    let currentUser = localStorage.getItem(STORAGE_KEYS.USER) || null;
+    let selectedLoginMember = null;
+    let activeCategoryFilter = "सबै";
+    let quickDateFilter = "ALL";
+    let depositMode = "bulk";
+    let isSyncing = false;
+    let autoSyncTimer = null;
+
+    // Theme init
+    (function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+      if (saved === "dark") document.body.classList.add("dark");
+      updateThemeIcon();
+    })();
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      localStorage.setItem(STORAGE_KEYS.THEME, document.body.classList.contains("dark") ? "dark" : "light");
+      updateThemeIcon();
+    }
+
+    function updateThemeIcon() {
+      const btn = document.getElementById("theme-toggle-btn");
+      if (btn) btn.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+    }
+
+    // Auto-connect if opened with ?api=...
+    (function checkUrlParam() {
+      const params = new URLSearchParams(window.location.search);
+      const apiParam = params.get("api");
+      if (apiParam && apiParam.startsWith("https://script.google.com/")) {
+        localStorage.setItem(STORAGE_KEYS.API_URL, apiParam.trim());
+        window.history.replaceState({}, document.title, window.location.pathname);
+        showToast("☁️ क्लाउड लिंक अटो-कनेक्ट भयो!");
+      }
+    })();
+
+    function getApiUrl() {
+      return (localStorage.getItem(STORAGE_KEYS.API_URL) || DEFAULT_CLOUD_API_URL || "").trim();
+    }
+
+    function normalizeConfig(cfg) {
+      const def = createDefaultConfig();
+      const c = cfg && typeof cfg === "object" ? { ...def, ...cfg } : def;
+      if (!Array.isArray(c.members) || !c.members.length) c.members = [...def.members];
+      if (!c.pins || typeof c.pins !== "object") {
+        c.pins = {};
+        c.members.forEach((m, i) => { c.pins[m] = String(c.pin || `${i+1}${i+1}${i+1}${i+1}`); });
+      }
+      if (typeof c.lowBalanceLimit !== "number" || isNaN(c.lowBalanceLimit)) c.lowBalanceLimit = 1000;
+      if (!Array.isArray(c.notices)) c.notices = [];
+
+      // Normalize meals (auto-reset 'out' when date rolls over, keep 'away')
+      const today = getTodayStr();
+      if (!c.meals || typeof c.meals !== "object") {
+        c.meals = { date: today, status: {} };
+      }
+      if (!c.meals.status || typeof c.meals.status !== "object") c.meals.status = {};
+      const dateChanged = c.meals.date !== today;
+      c.members.forEach(m => {
+        const cur = c.meals.status[m] || "home";
+        if (dateChanged && cur === "out") c.meals.status[m] = "home";
+        else if (!["home", "out", "away"].includes(cur)) c.meals.status[m] = "home";
+      });
+      if (dateChanged) c.meals.date = today;
+
+      // Normalize duty
+      if (!c.duty || typeof c.duty !== "object") c.duty = structuredClone(def.duty);
+      if (!Array.isArray(c.duty.tasks) || !c.duty.tasks.length) c.duty.tasks = structuredClone(DEFAULT_DUTY_TASKS);
+      if (typeof c.duty.offset !== "number") c.duty.offset = 0;
+      if (!c.duty.startDate) c.duty.startDate = "2026-12-23";
+      if (!c.duty.overrides || typeof c.duty.overrides !== "object") c.duty.overrides = {};
+
+      // Normalize fixed bills
+      if (!c.bills || typeof c.bills !== "object") c.bills = structuredClone(def.bills);
+      if (!Array.isArray(c.bills.templates) || !c.bills.templates.length) c.bills.templates = structuredClone(DEFAULT_BILL_TEMPLATES);
+      if (!c.bills.payments || typeof c.bills.payments !== "object") c.bills.payments = {};
+
+      return c;
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.DATA);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          config: normalizeConfig(parsed.config),
+          deposits: Array.isArray(parsed.deposits) ? parsed.deposits : [],
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+          shopping: Array.isArray(parsed.shopping) ? parsed.shopping : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(state));
+    }
+
+    function formatDayHeading(dateStr) {
+      if (dateStr === getTodayStr()) return `आज (${dateStr})`;
+      if (dateStr === getYesterdayStr()) return `हिजो (${dateStr})`;
+      return dateStr || "मिति नखुलेको";
+    }
+
+    function genId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function fmtRs(num) {
+      const n = Number(num) || 0;
+      return (n < 0 ? "-रू " : "रू ") + Math.abs(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // ============================================================
+    // CLOUD SYNC (100% COMPATIBLE WITH EXISTING APPS SCRIPT)
+    // ============================================================
+    function setSyncBadge(status, label) {
+      document.getElementById("sync-dot").className = "sync-dot " + (status || "");
+      document.getElementById("sync-label").textContent = label;
+      document.getElementById("local-mode-banner").style.display = getApiUrl() ? "none" : "block";
+    }
+
+    async function syncFromCloud(manual = false) {
+      const url = getApiUrl();
+      if (!url) {
+        setSyncBadge("", "लोकल");
+        if (manual) openSettingsModal("cloud");
+        return false;
+      }
+      if (isSyncing) return false;
+      isSyncing = true;
+      setSyncBadge("syncing", "सिंक हुँदै...");
+      try {
+        const res = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), {
+          method: "GET",
+          redirect: "follow"
+        });
+        const data = await res.json();
+        if (!data.ok || !data.state) throw new Error(data.error || "Sync failed");
+        data.state.config = normalizeConfig(data.state.config);
+        state = data.state;
+        saveLocalState();
+        ensureValidCurrentUser();
+        setSyncBadge("cloud", "लाइभ सिंक");
+        renderLoginScreen();
+        renderAll();
+        if (manual) showToast("✅ ५ वटै मोबाइलको ताजा डेटा सिंक भयो!");
+        return true;
+      } catch {
+        setSyncBadge("error", "अफलाइन");
+        if (manual) showToast("⚠️ जडान भएन। इन्टरनेट वा Web App URL जाँच्नुहोस्।");
+        return false;
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function cloudPost(payload) {
+      const url = getApiUrl();
+      if (!url) return null;
+      setSyncBadge("syncing", "सेभ हुँदै...");
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          redirect: "follow"
+        });
+        const data = await res.json();
+        if (!data.ok || !data.state) throw new Error(data.error || "Write failed");
+        data.state.config = normalizeConfig(data.state.config);
+        state = data.state;
+        saveLocalState();
+        setSyncBadge("cloud", "लाइभ सिंक");
+        return true;
+      } catch {
+        setSyncBadge("error", "त्रुटि");
+        showToast("⚠️ क्लाउडमा सेभ हुन सकेन। इन्टरनेट जाँच्नुहोस्।");
+        return false;
+      }
+    }
+
+    async function persistConfigChange(successMsg = null) {
+      saveLocalState();
+      renderAll();
+      if (getApiUrl()) {
+        const ok = await cloudPost({ action: "updateConfig", data: state.config });
+        if (!ok) return false;
+        renderAll();
+      }
+      if (successMsg) showToast(successMsg);
+      return true;
+    }
+
+    function startAutoSync() {
+      clearInterval(autoSyncTimer);
+      autoSyncTimer = setInterval(() => {
+        if (document.visibilityState === "visible" && getApiUrl() && !isSyncing) {
+          syncFromCloud(false);
+        }
+      }, 15000);
+    }
+
+    // ============================================================
+    // LOGIN
+    // ============================================================
+    function ensureValidCurrentUser() {
+      if (currentUser && !state.config.members.includes(currentUser)) {
+        currentUser = null;
+        localStorage.removeItem(STORAGE_KEYS.USER);
+      }
+    }
+
+    function renderLoginScreen() {
+      document.getElementById("login-flat-name").textContent = state.config.flatName || "हाम्रो फ्ल्याट";
+      document.getElementById("login-cloud-banner").innerHTML = getApiUrl()
+        ? `<span class="badge badge-fund">🟢 क्लाउड लाइभ जडित (५ मोबाइल एउटै डेटा)</span>`
+        : `<span class="badge badge-personal">🟠 लोकल मोड (क्लाउड URL जोड्न बाँकी)</span>`;
+
+      document.getElementById("login-member-grid").innerHTML = state.config.members.map((m, idx) => `
+        <button type="button" class="member-pick-btn ${selectedLoginMember === m ? "selected" : ""}" onclick="pickLoginMember(${idx})">
+          👤 ${esc(m)}
+        </button>
+      `).join("");
+
+      const hintEl = document.getElementById("login-pin-hint");
+      if (selectedLoginMember && DEFAULT_PINS[selectedLoginMember] && state.config.pins[selectedLoginMember] === DEFAULT_PINS[selectedLoginMember]) {
+        hintEl.textContent = `(डिफल्ट पिन: ${DEFAULT_PINS[selectedLoginMember]})`;
+      } else {
+        hintEl.textContent = "";
+      }
+
+      document.getElementById("login-screen").classList.toggle("hidden", !!(currentUser && state.config.members.includes(currentUser)));
+    }
+
+    function pickLoginMember(idx) {
+      selectedLoginMember = state.config.members[idx];
+      renderLoginScreen();
+      document.getElementById("login-pin").focus();
+    }
+
+    function handleLogin() {
+      if (!selectedLoginMember) { showToast("पहिले आफ्नो नाम छान्नुहोस्।"); return; }
+      const entered = document.getElementById("login-pin").value.trim();
+      const expected = String(state.config.pins[selectedLoginMember] || "1234");
+      if (entered !== expected) { showToast("❌ पिन मिलेन! सही पिन हाल्नुहोस्।"); return; }
+      currentUser = selectedLoginMember;
+      localStorage.setItem(STORAGE_KEYS.USER, currentUser);
+      document.getElementById("login-pin").value = "";
+      document.getElementById("login-screen").classList.add("hidden");
+      renderAll();
+      showToast(`👋 स्वागत छ, ${currentUser}!`);
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      selectedLoginMember = null;
+      localStorage.removeItem(STORAGE_KEYS.USER);
+      renderLoginScreen();
+    }
+
+    // ============================================================
+    // NAVIGATION & MODALS
+    // ============================================================
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function closeOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+
+    function jumpToSearch() {
+      switchTab("expenses");
+      setQuickDate("ALL");
+      setTimeout(() => {
+        const inp = document.getElementById("exp-search");
+        if (inp) inp.focus();
+      }, 150);
+    }
+
+    // ============================================================
+    // CORE CALCULATIONS & SETTLEMENT ENGINE
+    // ============================================================
+    function populateMonthFilter() {
+      const sel = document.getElementById("month-filter");
+      const prev = sel.value || "ALL";
+      const months = new Set([getTodayStr().slice(0, 7)]);
+      state.expenses.forEach(e => { if (e.date) months.add(e.date.slice(0, 7)); });
+      state.deposits.forEach(d => { if (d.date) months.add(d.date.slice(0, 7)); });
+      const sorted = Array.from(months).sort().reverse();
+      sel.innerHTML = `<option value="ALL">सबै समय (All)</option>` + sorted.map(m => `<option value="${m}">${m}</option>`).join("");
+      sel.value = (prev === "ALL" || sorted.includes(prev)) ? prev : "ALL";
+    }
+
+    function getFilteredPeriodData() {
+      const month = document.getElementById("month-filter").value || "ALL";
+      const ok = d => month === "ALL" || (d && d.startsWith(month));
+      return {
+        month,
+        expenses: state.expenses.filter(e => ok(e.date)),
+        deposits: state.deposits.filter(d => ok(d.date))
+      };
+    }
+
+    function computeStats(expenses, deposits) {
+      const members = state.config.members;
+      const count = members.length || 5;
+      const totalDeposits = deposits.reduce((s, d) => s + Number(d.amount || 0), 0);
+      const spentFromFund = expenses.filter(e => e.source !== "personal").reduce((s, e) => s + Number(e.amount || 0), 0);
+      const spentPersonal = expenses.filter(e => e.source === "personal").reduce((s, e) => s + Number(e.amount || 0), 0);
+      const totalExpenses = spentFromFund + spentPersonal;
+      const cashInFund = totalDeposits - spentFromFund;
+      const netBalance = totalDeposits - totalExpenses;
+      const perPersonShare = totalExpenses / count;
+
+      const byMember = {};
+      members.forEach(m => {
+        byMember[m] = { name: m, deposited: 0, spentFund: 0, spentPersonal: 0, totalSpent: 0, totalContrib: 0, netStanding: 0, diffFromAvg: 0 };
+      });
+      deposits.forEach(d => {
+        if (!byMember[d.member]) byMember[d.member] = { name: d.member, deposited: 0, spentFund: 0, spentPersonal: 0, totalSpent: 0, totalContrib: 0, netStanding: 0, diffFromAvg: 0 };
+        byMember[d.member].deposited += Number(d.amount || 0);
+      });
+      expenses.forEach(e => {
+        if (!byMember[e.spentBy]) byMember[e.spentBy] = { name: e.spentBy, deposited: 0, spentFund: 0, spentPersonal: 0, totalSpent: 0, totalContrib: 0, netStanding: 0, diffFromAvg: 0 };
+        const amt = Number(e.amount || 0);
+        if (e.source === "personal") byMember[e.spentBy].spentPersonal += amt;
+        else byMember[e.spentBy].spentFund += amt;
+        byMember[e.spentBy].totalSpent += amt;
+      });
+
+      const allMembers = Object.values(byMember);
+      const totalContribAll = allMembers.reduce((s, m) => s + m.deposited + m.spentPersonal, 0);
+      const avgContrib = totalContribAll / (allMembers.length || 5);
+      const maxDeposit = Math.max(0, ...allMembers.map(m => m.deposited));
+
+      allMembers.forEach(m => {
+        m.totalContrib = m.deposited + m.spentPersonal;
+        m.netStanding = m.totalContrib - perPersonShare;
+        m.diffFromAvg = m.totalContrib - avgContrib;
+      });
+
+      // Minimum peer-to-peer transfers to equalize everyone's contribution
+      const debtors = allMembers.filter(m => m.diffFromAvg < -0.5).map(m => ({ name: m.name, amt: -m.diffFromAvg })).sort((a, b) => b.amt - a.amt);
+      const creditors = allMembers.filter(m => m.diffFromAvg > 0.5).map(m => ({ name: m.name, amt: m.diffFromAvg })).sort((a, b) => b.amt - a.amt);
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amt, creditors[j].amt);
+        if (pay >= 1) {
+          transfers.push({ from: debtors[i].name, to: creditors[j].name, amount: Math.round(pay) });
+        }
+        debtors[i].amt -= pay;
+        creditors[j].amt -= pay;
+        if (debtors[i].amt < 0.5) i++;
+        if (creditors[j].amt < 0.5) j++;
+      }
+
+      return { totalDeposits, spentFromFund, spentPersonal, totalExpenses, cashInFund, netBalance, perPersonShare, avgContrib, maxDeposit, byMember, transfers };
+    }
+
+    // ============================================================
+    // NOTICE BOARD
+    // ============================================================
+    function renderNoticeBoard() {
+      const notices = state.config.notices || [];
+      document.getElementById("notice-count-badge").textContent = notices.length ? `(${notices.length})` : "";
+      const list = document.getElementById("notice-board-list");
+      if (!notices.length) {
+        list.innerHTML = `<div class="notice-empty">कुनै सूचना पिन गरिएको छैन — पानी, ग्यास वा घरबेटीको सन्देश राख्न <b>＋ सूचना</b> थिच्नुहोस्।</div>`;
+        return;
+      }
+      list.innerHTML = notices.map(n => `
+        <div class="notice-item">
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:700;word-break:break-word;">${esc(n.text)}</div>
+            <div class="notice-item-meta">👤 ${esc(n.by || "साथी")} • ${esc(n.time || "")}</div>
+          </div>
+          <button class="notice-del" onclick="deleteNotice('${esc(n.id)}')" title="सूचना हटाउनुहोस्">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function openNoticeModal() {
+      document.getElementById("notice-input").value = "";
+      document.getElementById("notice-modal").classList.add("open");
+      setTimeout(() => document.getElementById("notice-input").focus(), 100);
+    }
+
+    function fillNotice(txt) {
+      document.getElementById("notice-input").value = txt;
+    }
+
+    async function handleAddNotice(e) {
+      e.preventDefault();
+      const text = document.getElementById("notice-input").value.trim();
+      if (!text) return;
+      const now = new Date();
+      const timeStr = `${getTodayStr()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const notices = [
+        { id: genId("NTC"), text, by: currentUser || "साथी", time: timeStr },
+        ...(state.config.notices || [])
+      ].slice(0, 12);
+      state.config.notices = notices;
+      closeModal("notice-modal");
+      await persistConfigChange("📌 सूचना पाटीमा पिन गरियो!");
+    }
+
+    async function deleteNotice(id) {
+      state.config.notices = (state.config.notices || []).filter(n => n.id !== id);
+      await persistConfigChange("🗑️ सूचना हटाइयो।");
+    }
+
+    // ============================================================
+    // MEAL TOGGLE (आज खाना खाने संख्या)
+    // ============================================================
+    const MEAL_LABELS = { home: "घरमै", out: "बाहिर", away: "घर गएको" };
+
+    function renderMealCard() {
+      const today = getTodayStr();
+      if (state.config.meals.date !== today) {
+        state.config = normalizeConfig(state.config);
+      }
+      const members = state.config.members;
+      const statusMap = state.config.meals.status || {};
+      const eatingCount = members.filter(m => (statusMap[m] || "home") === "home").length;
+      document.getElementById("meal-count-pill").textContent = `🍽️ ${eatingCount} / ${members.length} जना खाने`;
+
+      const myStatus = statusMap[currentUser] || "home";
+      document.getElementById("my-meal-home").className = "meal-btn" + (myStatus === "home" ? " active-home" : "");
+      document.getElementById("my-meal-out").className = "meal-btn" + (myStatus === "out" ? " active-out" : "");
+      document.getElementById("my-meal-away").className = "meal-btn" + (myStatus === "away" ? " active-away" : "");
+
+      document.getElementById("meal-member-chips").innerHTML = members.map((m, idx) => {
+        const st = statusMap[m] || "home";
+        const shortName = m.split(" ")[0];
+        return `
+          <button type="button" class="meal-chip st-${st}" onclick="cycleMemberMeal(${idx})" title="स्थिति बदल्न थिच्नुहोस्">
+            <span class="dot"></span>
+            <span>${esc(shortName)}: <b>${MEAL_LABELS[st]}</b></span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    async function setMyMealStatus(st) {
+      if (!currentUser) return;
+      state.config.meals.date = getTodayStr();
+      state.config.meals.status[currentUser] = st;
+      await persistConfigChange(`🍽️ तपाईंको स्थिति: ${MEAL_LABELS[st]}`);
+    }
+
+    async function cycleMemberMeal(memberIdx) {
+      const name = state.config.members[memberIdx];
+      if (!name) return;
+      const order = ["home", "out", "away"];
+      const cur = state.config.meals.status[name] || "home";
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      state.config.meals.date = getTodayStr();
+      state.config.meals.status[name] = next;
+      await persistConfigChange(`${name.split(" ")[0]}: ${MEAL_LABELS[next]}`);
+    }
+
+    // ============================================================
+    // DUTY / ROSTER (आजको कामको पालो)
+    // ============================================================
+    function getDutyPersonForDate(task, dateStr) {
+      const members = state.config.members;
+      if (!members.length) return "-";
+      const duty = state.config.duty;
+      if (duty.overrides && duty.overrides[dateStr] && duty.overrides[dateStr][task.id]) {
+        const ov = duty.overrides[dateStr][task.id];
+        if (members.includes(ov)) return ov;
+      }
+      const [sy, sm, sd] = (duty.startDate || "2026-12-23").split("-").map(Number);
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const diffDays = Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(sy, sm - 1, sd)) / 86400000);
+      const idx = (((diffDays + (duty.offset || 0) + (task.shift || 0)) % members.length) + members.length) % members.length;
+      return members[idx];
+    }
+
+    function renderDutyCard() {
+      const today = getTodayStr();
+      const tasks = state.config.duty.tasks || DEFAULT_DUTY_TASKS;
+      document.getElementById("home-duty-grid").innerHTML = tasks.map(t => {
+        const person = getDutyPersonForDate(t, today);
+        const isMe = person === currentUser;
+        return `
+          <div class="duty-tile ${isMe ? "is-me" : ""}">
+            <div class="duty-task">${t.icon} ${esc(t.name)}</div>
+            <div class="duty-person">${esc(person)} ${isMe ? '<span style="font-size:0.68rem;color:var(--primary);">(तपाईं)</span>' : ""}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openDutyModal() {
+      renderDutyModalContent();
+      document.getElementById("duty-modal").classList.add("open");
+    }
+
+    function renderDutyModalContent() {
+      const today = getTodayStr();
+      const tasks = state.config.duty.tasks || DEFAULT_DUTY_TASKS;
+      const members = state.config.members;
+      document.getElementById("duty-today-lbl").textContent = today;
+
+      document.getElementById("duty-override-form").innerHTML = tasks.map(t => {
+        const cur = getDutyPersonForDate(t, today);
+        return `
+          <div class="form-group" style="display:grid;grid-template-columns:1.15fr 1fr;gap:8px;align-items:center;">
+            <label style="font-size:0.8rem;font-weight:700;">${t.icon} ${esc(t.name)}</label>
+            <select class="select duty-ov-sel" data-tid="${esc(t.id)}">
+              ${members.map(m => `<option value="${esc(m)}" ${m === cur ? "selected" : ""}>${esc(m)}</option>`).join("")}
+            </select>
+          </div>
+        `;
+      }).join("");
+
+      // 5-day upcoming table
+      const headerCols = tasks.map(t => `<th>${t.icon} ${esc(t.name.split(" ")[0])}</th>`).join("");
+      let rows = "";
+      for (let d = 0; d < 5; d++) {
+        const ds = getDateOffsetStr(d);
+        const lbl = d === 0 ? "आज" : d === 1 ? "भोलि" : ds.slice(5);
+        rows += `<tr><td><b>${lbl}</b></td>` +
+          tasks.map(t => `<td>${esc(getDutyPersonForDate(t, ds).split(" ")[0])}</td>`).join("") +
+          `</tr>`;
+      }
+      document.getElementById("duty-schedule-table").innerHTML = `<thead><tr><th>दिन</th>${headerCols}</tr></thead><tbody>${rows}</tbody>`;
+    }
+
+    async function shiftDutyOffset(delta) {
+      state.config.duty.offset = (state.config.duty.offset || 0) + delta;
+      // Clear today's override when shifting rotation
+      if (state.config.duty.overrides) delete state.config.duty.overrides[getTodayStr()];
+      await persistConfigChange("🔄 कामको पालो सारियो!");
+      renderDutyModalContent();
+    }
+
+    async function saveDutyOverrides() {
+      const today = getTodayStr();
+      const ov = {};
+      document.querySelectorAll(".duty-ov-sel").forEach(sel => {
+        ov[sel.dataset.tid] = sel.value;
+      });
+      // Keep only today's overrides to prevent bloat
+      state.config.duty.overrides = { [today]: ov };
+      closeModal("duty-modal");
+      await persistConfigChange("✅ आजको कामको पालो अपडेट भयो!");
+    }
+
+    // ============================================================
+    // FIXED BILLS (मासिक फिक्स बिल)
+    // ============================================================
+    function getUnpaidBillsCount(monthStr) {
+      const templates = state.config.bills.templates || [];
+      const paidMap = (state.config.bills.payments && state.config.bills.payments[monthStr]) || {};
+      return templates.filter(b => !(paidMap[b.id] && paidMap[b.id].paid)).length;
+    }
+
+    function updateBillsHubBadge() {
+      const curMonth = getTodayStr().slice(0, 7);
+      const unpaid = getUnpaidBillsCount(curMonth);
+      const badge = document.getElementById("bills-hub-badge");
+      badge.style.display = "inline-block";
+      if (unpaid > 0) {
+        badge.className = "hub-badge";
+        badge.textContent = `${unpaid} बाँकी`;
+      } else {
+        badge.className = "hub-badge ok";
+        badge.textContent = "✔ सबै";
+      }
+    }
+
+    function openBillsModal() {
+      const inp = document.getElementById("bills-month-input");
+      if (!inp.value) inp.value = getTodayStr().slice(0, 7);
+      document.getElementById("pay-bill-box").style.display = "none";
+      renderBillsModal();
+      document.getElementById("bills-modal").classList.add("open");
+    }
+
+    function renderBillsModal() {
+      const month = document.getElementById("bills-month-input").value || getTodayStr().slice(0, 7);
+      const templates = state.config.bills.templates || [];
+      const paidMap = (state.config.bills.payments && state.config.bills.payments[month]) || {};
+
+      let paidCnt = 0, paidTotal = 0;
+      templates.forEach(b => {
+        if (paidMap[b.id] && paidMap[b.id].paid) {
+          paidCnt++;
+          paidTotal += Number(paidMap[b.id].amount || 0);
+        }
+      });
+
+      document.getElementById("bills-summary-bar").innerHTML =
+        `<span>✅ तिरियो: ${paidCnt} / ${templates.length}</span><span>जम्मा: ${fmtRs(paidTotal)}</span>`;
+
+      document.getElementById("bills-list-wrap").innerHTML = templates.map(b => {
+        const rec = paidMap[b.id];
+        const isPaid = !!(rec && rec.paid);
+        return `
+          <div class="bill-item ${isPaid ? "paid" : ""}">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:800;font-size:0.88rem;">${b.icon || "🧾"} ${esc(b.name)}</div>
+              ${isPaid
+                ? `<div style="font-size:0.72rem;color:var(--success);font-weight:700;">✔ तिरियो: ${fmtRs(rec.amount)} • ${esc(rec.date)} (${esc(rec.paidBy)})</div>`
+                : `<div style="font-size:0.72rem;color:var(--danger);font-weight:700;">⏳ तिर्न बाँकी ${b.defaultAmount > 0 ? `(अनुमानित ${fmtRs(b.defaultAmount)})` : ""}</div>`
+              }
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              ${isPaid
+                ? `<button class="mini-act" onclick="markBillUnpaid('${esc(b.id)}')">बाँकी बनाऊ</button>`
+                : `<button class="btn btn-success btn-sm" onclick="openPayBillForm('${esc(b.id)}')">✔ तिर्नुहोस्</button>`
+              }
+              <button class="mini-act del" onclick="deleteBillTemplate('${esc(b.id)}')" title="बिल हटाउनुहोस्">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openPayBillForm(billId) {
+      const bill = (state.config.bills.templates || []).find(b => b.id === billId);
+      if (!bill) return;
+      document.getElementById("pay-bill-id").value = bill.id;
+      document.getElementById("pay-bill-title").textContent = `${bill.icon || "🧾"} ${bill.name} तिरेको विवरण`;
+      document.getElementById("pay-bill-amt").value = bill.defaultAmount > 0 ? bill.defaultAmount : "";
+      document.getElementById("pay-bill-date").value = getTodayStr();
+      const sel = document.getElementById("pay-bill-by");
+      sel.innerHTML = state.config.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+      sel.value = state.config.members.includes(currentUser) ? currentUser : state.config.members[0];
+      document.getElementById("pay-bill-src").value = "fund";
+      document.getElementById("pay-bill-add-exp").checked = true;
+      document.getElementById("pay-bill-box").style.display = "block";
+      document.getElementById("pay-bill-amt").focus();
+    }
+
+    async function confirmPayBill() {
+      const billId = document.getElementById("pay-bill-id").value;
+      const month = document.getElementById("bills-month-input").value || getTodayStr().slice(0, 7);
+      const amt = Number(document.getElementById("pay-bill-amt").value || 0);
+      const date = document.getElementById("pay-bill-date").value || getTodayStr();
+      const paidBy = document.getElementById("pay-bill-by").value;
+      const source = document.getElementById("pay-bill-src").value;
+      const addToExp = document.getElementById("pay-bill-add-exp").checked;
+      const bill = (state.config.bills.templates || []).find(b => b.id === billId);
+      if (!bill || !(amt > 0)) { showToast("कृपया सही रकम हाल्नुहोस्।"); return; }
+
+      const btn = document.getElementById("confirm-pay-bill-btn");
+      btn.disabled = true; btn.textContent = "सेभ हुँदैछ...";
+
+      bill.defaultAmount = amt;
+      if (!state.config.bills.payments[month]) state.config.bills.payments[month] = {};
+      state.config.bills.payments[month][billId] = { paid: true, amount: amt, date, paidBy };
+
+      // 1. Save bill status in config
+      await persistConfigChange();
+
+      // 2. Optionally add to Expenses too
+      if (addToExp) {
+        const entry = {
+          id: genId("EXP"),
+          date,
+          item: `${bill.name} (${month})`,
+          amount: amt,
+          category: bill.cat || "भाडा / इन्टरनेट",
+          spentBy: paidBy,
+          source,
+          note: "मासिक फिक्स बिल",
+          addedBy: currentUser || paidBy,
+          createdAt: new Date().toISOString()
+        };
+        if (getApiUrl()) {
+          await cloudPost({ action: "addExpenses", entries: [entry] });
+        } else {
+          state.expenses.push(entry);
+          saveLocalState();
+        }
+      }
+
+      btn.disabled = false; btn.textContent = "✔ तिरियो सेभ गर्नुहोस्";
+      document.getElementById("pay-bill-box").style.display = "none";
+      renderBillsModal();
+      renderAll();
+      showToast(`✅ ${bill.name} तिरिएको रेकर्ड सेभ भयो!`);
+    }
+
+    async function markBillUnpaid(billId) {
+      const month = document.getElementById("bills-month-input").value || getTodayStr().slice(0, 7);
+      if (state.config.bills.payments[month]) {
+        delete state.config.bills.payments[month][billId];
+      }
+      await persistConfigChange("बिल तिर्न बाँकीमा सारियो।");
+      renderBillsModal();
+    }
+
+    async function handleAddBillTemplate() {
+      const name = document.getElementById("new-bill-name").value.trim();
+      const amt = Number(document.getElementById("new-bill-amt").value || 0);
+      if (!name) { showToast("बिलको नाम लेख्नुहोस्।"); return; }
+      state.config.bills.templates.push({
+        id: genId("BL"),
+        name,
+        icon: "🧾",
+        defaultAmount: amt,
+        cat: "भाडा / इन्टरनेट"
+      });
+      document.getElementById("new-bill-name").value = "";
+      document.getElementById("new-bill-amt").value = "";
+      await persistConfigChange("✅ नयाँ फिक्स बिल थपियो!");
+      renderBillsModal();
+    }
+
+    async function deleteBillTemplate(billId) {
+      if (!confirm("के यो फिक्स बिल सूचीबाट हटाउने?")) return;
+      state.config.bills.templates = state.config.bills.templates.filter(b => b.id !== billId);
+      await persistConfigChange("🗑️ बिल हटाइयो।");
+      renderBillsModal();
+    }
+
+    // ============================================================
+    // SETTLE UP MODAL (हिसाब फरफारक)
+    // ============================================================
+    function openSettleModal() {
+      const { month, expenses, deposits } = getFilteredPeriodData();
+      const st = computeStats(expenses, deposits);
+      const personalPayers = Object.values(st.byMember).filter(m => m.spentPersonal > 0);
+      const underDepositors = Object.values(st.byMember).filter(m => st.maxDeposit - m.deposited >= 1);
+
+      let html = `
+        <div class="info-box">
+          <b>अवधि:</b> ${month === "ALL" ? "सबै समय" : month} • <b>जम्मा खर्च:</b> ${fmtRs(st.totalExpenses)}<br>
+          <b>प्रति व्यक्ति बराबर भाग:</b> ${fmtRs(st.perPersonShare)} • <b>कोषमा बाँकी:</b> ${fmtRs(st.cashInFund)}
+        </div>
+      `;
+
+      // Part 1: Common Fund Reimbursements / Top-ups
+      if (personalPayers.length || underDepositors.length) {
+        html += `<div style="font-size:0.83rem;font-weight:800;margin-bottom:7px;">🏦 कमन एकाउन्टबाट मिलाउनुपर्ने हिसाब:</div>`;
+        personalPayers.forEach(m => {
+          html += `
+            <div class="transfer-card" style="border-color:var(--accent);">
+              <div class="transfer-arrow">👛 <b>${esc(m.name)}</b> ले आफ्नै खल्तीबाट तिरेको<br><span style="font-size:0.72rem;color:var(--muted);">कमन कोषबाट फिर्ता लिनुपर्ने</span></div>
+              <div class="transfer-amt" style="color:#d97706;">${fmtRs(m.spentPersonal)}</div>
+            </div>
+          `;
+        });
+        underDepositors.forEach(m => {
+          const gap = st.maxDeposit - m.deposited;
+          html += `
+            <div class="transfer-card" style="border-color:var(--danger);">
+              <div class="transfer-arrow">💰 <b>${esc(m.name)}</b> को कोष जम्मा कम छ<br><span style="font-size:0.72rem;color:var(--muted);">अरु साथी (${fmtRs(st.maxDeposit)}) बराबर गर्न थप्नुपर्ने</span></div>
+              <div class="transfer-amt" style="color:var(--danger);">${fmtRs(gap)}</div>
+            </div>
+          `;
+        });
+      }
+
+      // Part 2: Direct Peer-to-Peer Minimum Transfers
+      html += `<div style="font-size:0.83rem;font-weight:800;margin:12px 0 7px;">🤝 कसले कसलाई कति दिने? (सिधा फरफारक):</div>`;
+      if (!st.transfers.length) {
+        html += `<div class="empty-state" style="padding:16px;"><span class="big-ico">✅</span>सबै ५ जना साथीको योगदान बराबर छ—कसैले कसैलाई दिनु पर्दैन!</div>`;
+      } else {
+        html += st.transfers.map(t => `
+          <div class="transfer-card">
+            <div class="transfer-arrow">👤 ${esc(t.from)} <span style="color:var(--primary);">➔</span> ${esc(t.to)}</div>
+            <div class="transfer-amt">${fmtRs(t.amount)}</div>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("settle-content").innerHTML = html;
+      document.getElementById("settle-modal").classList.add("open");
+    }
+
+    // ============================================================
+    // EXPENSE DONUT CHART (PURE SVG)
+    // ============================================================
+    function renderExpenseChart(expenses, monthLabel) {
+      document.getElementById("chart-period-label").textContent = monthLabel === "ALL" ? "सबै समय" : monthLabel;
+      const area = document.getElementById("expense-chart-area");
+      const total = expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      if (total <= 0) {
+        area.innerHTML = `<div class="empty-state" style="padding:16px;">खर्च चार्ट हेर्न कम्तीमा एउटा खर्च थप्नुहोस्।</div>`;
+        return;
+      }
+
+      const byCat = {};
+      expenses.forEach(e => {
+        const c = e.category || "अन्य";
+        byCat[c] = (byCat[c] || 0) + Number(e.amount || 0);
+      });
+      const items = Object.entries(byCat)
+        .map(([cat, amt]) => ({ cat, amt, pct: (amt / total) * 100, color: CAT_COLORS[cat] || "#64748b", icon: CAT_ICONS[cat] || "📦" }))
+        .sort((a, b) => b.amt - a.amt);
+
+      const r = 44;
+      const C = 2 * Math.PI * r;
+      let offset = 0;
+      const circles = items.map(it => {
+        const dash = (it.amt / total) * C;
+        const seg = `<circle cx="64" cy="64" r="${r}" fill="none" stroke="${it.color}" stroke-width="18" stroke-dasharray="${dash.toFixed(2)} ${(C - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" />`;
+        offset += dash;
+        return seg;
+      }).join("");
+
+      const legend = items.map(it => `
+        <div class="legend-item">
+          <div class="legend-top">
+            <span class="legend-name"><span class="legend-swatch" style="background:${it.color};"></span>${it.icon} ${esc(it.cat)}</span>
+            <span><b>${Math.round(it.pct)}%</b> <span style="color:var(--muted);">(${fmtRs(it.amt)})</span></span>
+          </div>
+          <div class="legend-bar"><div class="legend-bar-fill" style="width:${it.pct.toFixed(1)}%;background:${it.color};"></div></div>
+        </div>
+      `).join("");
+
+      area.innerHTML = `
+        <div class="chart-wrap">
+          <div class="donut-box">
+            <svg viewBox="0 0 128 128" width="128" height="128" style="transform:rotate(-90deg);">
+              <circle cx="64" cy="64" r="${r}" fill="none" stroke="var(--border)" stroke-width="18" />
+              ${circles}
+            </svg>
+            <div class="donut-center">
+              <small>जम्मा खर्च</small>
+              <strong>${fmtRs(total)}</strong>
+            </div>
+          </div>
+          <div class="chart-legend">${legend}</div>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // RENDER GROUPED EXPENSES
+    // ============================================================
+    function renderGroupedExpensesHTML(list, limitDays = null) {
+      if (!list.length) {
+        return `<div class="empty-state"><span class="big-ico">🧾</span>कुनै खर्च भेटिएन। माथिको <b>＋ आजको खर्च</b> बटन थिचेर सामान चढाउनुहोस्।</div>`;
+      }
+      const groups = {};
+      list.forEach(e => {
+        const key = e.date || "0000-00-00";
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(e);
+      });
+      let dates = Object.keys(groups).sort().reverse();
+      if (limitDays) dates = dates.slice(0, limitDays);
+
+      return dates.map(dateStr => {
+        const items = groups[dateStr].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        const dayTotal = items.reduce((s, e) => s + Number(e.amount || 0), 0);
+        const isToday = dateStr === getTodayStr();
+        return `
+          <div class="day-group">
+            <div class="day-header ${isToday ? "is-today" : ""}">
+              <span>📅 ${esc(formatDayHeading(dateStr))} (${items.length} सामान)</span>
+              <span>जम्मा: ${fmtRs(dayTotal)}</span>
+            </div>
+            <div class="tx-list">${items.map(renderExpenseCard).join("")}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderExpenseCard(e) {
+      const icon = CAT_ICONS[e.category] || "📦";
+      const srcBadge = e.source === "personal"
+        ? `<span class="badge badge-personal">👛 आफ्नै खल्ती</span>`
+        : `<span class="badge badge-fund">🏦 कमन एकाउन्ट</span>`;
+      const addedDiff = e.addedBy && e.addedBy !== e.spentBy
+        ? `<span style="color:var(--muted);font-weight:500;">(टिपोट: ${esc(e.addedBy)})</span>` : "";
+      return `
+        <div class="tx-item">
+          <div class="tx-left">
+            <div class="tx-cat-icon">${icon}</div>
+            <div class="tx-info">
+              <div class="tx-title">${esc(e.item)}</div>
+              <div class="tx-by">👤 ${esc(e.spentBy)} द्वारा किनिएको ${addedDiff}</div>
+              <div class="tx-meta"><span>${esc(e.category || "अन्य")}</span> ${srcBadge}</div>
+              ${e.note ? `<div style="font-size:0.72rem;color:var(--muted);margin-top:3px;">📝 ${esc(e.note)}</div>` : ""}
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount">-${fmtRs(e.amount)}</div>
+            <div class="tx-btns">
+              <button class="mini-act" onclick="openEditExpense('${esc(e.id)}')">✏️ एडिट</button>
+              <button class="mini-act del" onclick="handleDeleteExpense('${esc(e.id)}')">🗑️</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+// ============================================================
+    // RENDER ALL UI
+    // ============================================================
+    function renderAll() {
+      document.getElementById("header-flat-name").textContent = "🏠 " + (state.config.flatName || "हाम्रो फ्ल्याट");
+      document.getElementById("header-user-name").textContent = currentUser || "-";
+      populateMonthFilter();
+      populateFilters();
+      renderNoticeBoard();
+      renderMealCard();
+      renderDutyCard();
+      updateBillsHubBadge();
+      renderHome();
+      renderExpenses();
+      renderFundTab();
+      renderShopping();
+    }
+
+    function populateFilters() {
+      const members = state.config.members;
+      const sel = document.getElementById("exp-member-filter");
+      const prev = sel.value || "ALL";
+      sel.innerHTML = `<option value="ALL">👥 सबै ५ साथीको खर्च हेर्नुहोस्</option>` +
+        members.map(m => `<option value="${esc(m)}">👤 ${esc(m)} ले किनेको मात्र</option>`).join("");
+      sel.value = members.includes(prev) ? prev : "ALL";
+
+      const cats = ["सबै", ...Object.keys(CAT_ICONS)];
+      document.getElementById("exp-cat-pills").innerHTML = cats.map(c => `
+        <button type="button" class="filter-pill ${activeCategoryFilter === c ? "active" : ""}" onclick="setCatFilter('${esc(c)}')">
+          ${c === "सबै" ? "सबै वर्ग" : (CAT_ICONS[c] + " " + c)}
+        </button>
+      `).join("");
+    }
+
+    function setCatFilter(cat) { activeCategoryFilter = cat; populateFilters(); renderExpenses(); }
+
+    function setQuickDate(mode) {
+      quickDateFilter = mode;
+      document.getElementById("exp-exact-date").value = "";
+      const btns = document.querySelectorAll("#date-quick-pills .filter-pill");
+      btns[0].classList.toggle("active", mode === "ALL");
+      btns[1].classList.toggle("active", mode === "TODAY");
+      btns[2].classList.toggle("active", mode === "YESTERDAY");
+      renderExpenses();
+    }
+
+    function onExactDatePick() {
+      quickDateFilter = "EXACT";
+      document.querySelectorAll("#date-quick-pills .filter-pill").forEach(b => b.classList.remove("active"));
+      renderExpenses();
+    }
+
+    function renderHome() {
+      const { month, expenses, deposits } = getFilteredPeriodData();
+      const st = computeStats(expenses, deposits);
+
+      // Low Balance Alert (checks overall all-time balance when viewing ALL, or selected period)
+      const allStats = computeStats(state.expenses, state.deposits);
+      const limit = Number(state.config.lowBalanceLimit ?? 1000);
+      const lowBox = document.getElementById("low-balance-alert");
+      if (limit > 0 && allStats.totalDeposits > 0 && allStats.cashInFund <= limit) {
+        lowBox.style.display = "flex";
+        document.getElementById("low-balance-msg").textContent =
+          `🚨 कमन एकाउन्टमा रकम कम भयो! अहिले जम्मा ${fmtRs(allStats.cashInFund)} मात्र बाँकी छ (सीमा: ${fmtRs(limit)})।`;
+      } else {
+        lowBox.style.display = "none";
+      }
+
+      const balEl = document.getElementById("hero-balance");
+      balEl.textContent = fmtRs(st.cashInFund);
+      balEl.classList.toggle("negative", st.cashInFund < 0);
+
+      const pNote = document.getElementById("hero-personal-note");
+      if (st.spentPersonal > 0) {
+        pNote.style.display = "inline-block";
+        pNote.textContent = `आफ्नै खल्तीबाट: ${fmtRs(st.spentPersonal)} • नेट बाँकी: ${fmtRs(st.netBalance)}`;
+      } else pNote.style.display = "none";
+
+      document.getElementById("stat-total-deposit").textContent = fmtRs(st.totalDeposits);
+      document.getElementById("stat-total-expense").textContent = fmtRs(st.totalExpenses);
+      document.getElementById("stat-per-person").textContent = fmtRs(st.perPersonShare);
+      document.getElementById("home-expense-count").textContent = `${expenses.length} सामान`;
+
+      // Today summary strip
+      const todayStr = getTodayStr();
+      const todayList = state.expenses.filter(e => e.date === todayStr);
+      const todaySum = todayList.reduce((s, e) => s + Number(e.amount || 0), 0);
+      document.getElementById("today-date-label").textContent = todayStr;
+      document.getElementById("today-total-val").textContent = fmtRs(todaySum);
+      document.getElementById("today-item-count").textContent = `(${todayList.length} सामान)`;
+
+      // Chart
+      renderExpenseChart(expenses, month);
+
+      // Member bars
+      const maxSpent = Math.max(1, ...Object.values(st.byMember).map(m => m.totalSpent));
+      document.getElementById("home-member-bars").innerHTML = state.config.members.map(name => {
+        const m = st.byMember[name] || { totalSpent: 0, deposited: 0 };
+        const pct = Math.round((m.totalSpent / maxSpent) * 100);
+        return `
+          <div class="member-bar-item">
+            <div class="member-bar-head">
+              <strong>${esc(name)}</strong>
+              <span>खर्च: <b style="color:var(--danger);">${fmtRs(m.totalSpent)}</b> <span style="color:var(--muted);font-size:0.71rem;">(जम्मा: ${fmtRs(m.deposited)})</span></span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("home-recent-grouped").innerHTML = renderGroupedExpensesHTML(expenses, 3);
+    }
+
+    function renderExpenses() {
+      const { expenses } = getFilteredPeriodData();
+      const q = (document.getElementById("exp-search").value || "").trim().toLowerCase();
+      const mFilter = document.getElementById("exp-member-filter").value || "ALL";
+      const exactDate = document.getElementById("exp-exact-date").value;
+
+      const filtered = expenses
+        .filter(e => {
+          if (quickDateFilter === "TODAY") return e.date === getTodayStr();
+          if (quickDateFilter === "YESTERDAY") return e.date === getYesterdayStr();
+          if (quickDateFilter === "EXACT" && exactDate) return e.date === exactDate;
+          return true;
+        })
+        .filter(e => activeCategoryFilter === "सबै" || e.category === activeCategoryFilter)
+        .filter(e => mFilter === "ALL" || e.spentBy === mFilter)
+        .filter(e => !q || (e.item + " " + (e.note || "") + " " + e.spentBy + " " + (e.category || "")).toLowerCase().includes(q))
+        .sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+
+      const total = filtered.reduce((s, e) => s + Number(e.amount || 0), 0);
+      document.getElementById("filtered-exp-count").textContent = filtered.length;
+      document.getElementById("filtered-exp-total").textContent = fmtRs(total);
+
+      // Smart search insight ("अघिल्लो ग्यास कहिले किनेको थियौँ?")
+      const insightEl = document.getElementById("search-insight-banner");
+      if ((q || activeCategoryFilter !== "सबै") && filtered.length) {
+        const latest = filtered[0];
+        const label = q ? `"${document.getElementById("exp-search").value.trim()}"` : activeCategoryFilter;
+        insightEl.style.display = "block";
+        insightEl.textContent = `💡 ${label} अन्तिम पटक ${latest.date} मा ${fmtRs(latest.amount)} (${latest.spentBy}) मा किनिएको थियो • जम्मा ${filtered.length} पटक (${fmtRs(total)})`;
+      } else {
+        insightEl.style.display = "none";
+      }
+
+      document.getElementById("expense-grouped-list").innerHTML = renderGroupedExpensesHTML(filtered);
+    }
+
+    function renderFundTab() {
+      const { expenses, deposits } = getFilteredPeriodData();
+      const st = computeStats(expenses, deposits);
+
+      document.getElementById("member-settlement-list").innerHTML = state.config.members.map(name => {
+        const m = st.byMember[name] || { deposited: 0, totalSpent: 0, spentPersonal: 0, netStanding: 0 };
+        let pillClass = "status-even", pillText = "बराबर";
+        if (m.netStanding > 1) { pillClass = "status-plus"; pillText = `+${fmtRs(m.netStanding)} अगाडि`; }
+        else if (m.netStanding < -1) { pillClass = "status-minus"; pillText = `${fmtRs(Math.abs(m.netStanding))} थप्नुपर्ने`; }
+        return `
+          <div class="member-card">
+            <div class="member-card-top">
+              <div class="member-name-wrap">
+                <div class="avatar">${esc(name.charAt(0))}</div>
+                <span>${esc(name)}</span>
+              </div>
+              <span class="status-pill ${pillClass}">${pillText}</span>
+            </div>
+            <div class="member-stats-grid">
+              <div><span class="ms-label">कोषमा जम्मा</span><span class="ms-val" style="color:var(--success);">${fmtRs(m.deposited)}</span></div>
+              <div><span class="ms-label">सामानमा खर्च</span><span class="ms-val" style="color:var(--danger);">${fmtRs(m.totalSpent)}</span></div>
+              <div><span class="ms-label">आफ्नै खल्ती</span><span class="ms-val" style="color:#d97706;">${fmtRs(m.spentPersonal)}</span></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const sortedDeps = [...deposits].sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+      document.getElementById("deposit-count").textContent = `${sortedDeps.length} पटक`;
+      document.getElementById("deposit-list").innerHTML = sortedDeps.length
+        ? sortedDeps.map(d => `
+          <div class="tx-item">
+            <div class="tx-left">
+              <div class="tx-cat-icon" style="background:var(--success-bg);">💰</div>
+              <div class="tx-info">
+                <div class="tx-title">${esc(d.member)}</div>
+                <div class="tx-meta"><span>📅 ${esc(d.date)}</span><span class="badge badge-deposit">कोष जम्मा</span></div>
+                ${d.note ? `<div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">📝 ${esc(d.note)}</div>` : ""}
+              </div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amount positive">+${fmtRs(d.amount)}</div>
+              <button class="mini-act del" onclick="handleDeleteDeposit('${esc(d.id)}')">🗑️</button>
+            </div>
+          </div>
+        `).join("")
+        : `<div class="empty-state"><span class="big-ico">🏦</span>अहिलेसम्म कोषमा पैसा जम्मा गरिएको छैन।</div>`;
+    }
+
+    function renderShopping() {
+      const items = [...state.shopping].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      document.getElementById("shop-count").textContent = `${items.length} सामान`;
+      document.getElementById("shopping-list").innerHTML = items.length
+        ? items.map(s => `
+          <div class="shop-item">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;font-size:0.89rem;">${esc(s.item)} ${s.qty ? `<span style="color:var(--primary);font-size:0.77rem;">(${esc(s.qty)})</span>` : ""}</div>
+              <div style="font-size:0.72rem;color:var(--muted);">👤 ${esc(s.addedBy)} द्वारा थपिएको ${Number(s.estPrice) > 0 ? `• अनुमानित: ${fmtRs(s.estPrice)}` : ""}</div>
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button class="btn btn-success btn-sm" onclick="buyFromShopping('${esc(s.id)}')">✔ किनियो</button>
+              <button class="mini-act del" onclick="handleDeleteShopping('${esc(s.id)}')">🗑️</button>
+            </div>
+          </div>
+        `).join("")
+        : `<div class="empty-state"><span class="big-ico">🛍️</span>किन्न बाँकी कुनै सामान छैन।</div>`;
+    }
+
+    // ============================================================
+    // MULTI-ITEM EXPENSE CRUD
+    // ============================================================
+    function createCatOptions(selected = "तरकारी / दूध") {
+      return Object.keys(CAT_ICONS).map(c =>
+        `<option value="${esc(c)}" ${c === selected ? "selected" : ""}>${CAT_ICONS[c]} ${esc(c)}</option>`
+      ).join("");
+    }
+
+    function addExpenseItemRow(itemName = "", amount = "", category = "तरकारी / दूध", allowRemove = true) {
+      const container = document.getElementById("multi-items-container");
+      const div = document.createElement("div");
+      div.className = "multi-row";
+      div.innerHTML = `
+        <div class="multi-row-top">
+          <input type="text" class="input m-item" required placeholder="सामान (जस्तै: आलु, दूध)" value="${esc(itemName)}" />
+          <input type="number" class="input m-amt" required min="1" step="any" placeholder="रू." value="${esc(amount)}" oninput="updateMultiTotal()" />
+        </div>
+        <div class="multi-row-bot">
+          <select class="select m-cat">${createCatOptions(category)}</select>
+          ${allowRemove ? `<button type="button" class="row-remove-btn" onclick="this.closest('.multi-row').remove(); updateMultiTotal();" title="हटाउनुहोस्">✕</button>` : ""}
+        </div>
+      `;
+      container.appendChild(div);
+      updateMultiTotal();
+    }
+
+    function updateMultiTotal() {
+      let sum = 0;
+      document.querySelectorAll("#multi-items-container .m-amt").forEach(inp => { sum += Number(inp.value || 0); });
+      document.getElementById("multi-total-val").textContent = fmtRs(sum);
+    }
+
+    function openExpenseModal(prefillShop = null) {
+      const members = state.config.members;
+      const sel = document.getElementById("exp-spent-by");
+      sel.innerHTML = members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+      sel.value = members.includes(currentUser) ? currentUser : members[0];
+
+      document.getElementById("exp-modal-title").textContent = "🛒 किनेको सामान चढाउनुहोस्";
+      document.getElementById("exp-edit-id").value = "";
+      document.getElementById("exp-from-shop-id").value = prefillShop ? prefillShop.id : "";
+      document.getElementById("exp-date").value = getTodayStr();
+      document.getElementById("exp-source").value = "fund";
+      document.getElementById("exp-note").value = "";
+      document.getElementById("add-more-item-btn").style.display = prefillShop ? "none" : "inline-flex";
+
+      const cont = document.getElementById("multi-items-container");
+      cont.innerHTML = "";
+      if (prefillShop) {
+        const label = prefillShop.item + (prefillShop.qty ? ` (${prefillShop.qty})` : "");
+        addExpenseItemRow(label, Number(prefillShop.estPrice) > 0 ? prefillShop.estPrice : "", "रासन / चामल", false);
+      } else {
+        addExpenseItemRow("", "", "तरकारी / दूध", false);
+      }
+      document.getElementById("expense-modal").classList.add("open");
+    }
+
+    function openEditExpense(id) {
+      const exp = state.expenses.find(e => e.id === id);
+      if (!exp) return;
+      const members = state.config.members;
+      const sel = document.getElementById("exp-spent-by");
+      sel.innerHTML = members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+      sel.value = members.includes(exp.spentBy) ? exp.spentBy : members[0];
+
+      document.getElementById("exp-modal-title").textContent = "✏️ खर्च विवरण सच्याउनुहोस्";
+      document.getElementById("exp-edit-id").value = exp.id;
+      document.getElementById("exp-from-shop-id").value = "";
+      document.getElementById("exp-date").value = exp.date || getTodayStr();
+      document.getElementById("exp-source").value = exp.source || "fund";
+      document.getElementById("exp-note").value = exp.note || "";
+      document.getElementById("add-more-item-btn").style.display = "none";
+
+      const cont = document.getElementById("multi-items-container");
+      cont.innerHTML = "";
+      addExpenseItemRow(exp.item, exp.amount, exp.category || "अन्य", false);
+      document.getElementById("expense-modal").classList.add("open");
+    }
+    async function handleSaveExpense(e) {
+      e.preventDefault();
+      const btn = document.getElementById("save-exp-btn");
+      const editId = document.getElementById("exp-edit-id").value;
+      const shopId = document.getElementById("exp-from-shop-id").value;
+      const date = document.getElementById("exp-date").value || getTodayStr();
+      const spentBy = document.getElementById("exp-spent-by").value;
+      const source = document.getElementById("exp-source").value;
+      const note = document.getElementById("exp-note").value.trim();
+
+      const rows = Array.from(document.querySelectorAll("#multi-items-container .multi-row"));
+      const now = new Date().toISOString();
+      const entries = rows.map((row, idx) => ({
+        id: editId || genId("EXP" + idx),
+        date,
+        item: row.querySelector(".m-item").value.trim(),
+        amount: Number(row.querySelector(".m-amt").value),
+        category: row.querySelector(".m-cat").value,
+        spentBy, source, note,
+        addedBy: currentUser || spentBy,
+        createdAt: now
+      })).filter(x => x.item && x.amount > 0);
+      if (!entries.length) return;
+
+      btn.disabled = true; btn.textContent = "लाइभ सेभ हुँदैछ...";
+
+      if (getApiUrl()) {
+        const payload = editId ? { action: "editExpense", data: entries[0] }
+          : shopId ? { action: "buyShopping", shopId, expense: entries[0] }
+          : { action: "addExpenses", entries };
+        const ok = await cloudPost(payload);
+        if (!ok) { btn.disabled = false; btn.textContent = "💾 लाइभ सेभ गर्नुहोस्"; return; }
+      } else {
+        if (editId) {
+          const idx = state.expenses.findIndex(x => x.id === editId);
+          if (idx !== -1) state.expenses[idx] = entries[0];
+        } else {
+          state.expenses.push(...entries);
+          if (shopId) state.shopping = state.shopping.filter(s => s.id !== shopId);
+        }
+        saveLocalState();
+      }
+
+      btn.disabled = false; btn.textContent = "💾 लाइभ सेभ गर्नुहोस्";
+      closeModal("expense-modal");
+      renderAll();
+      showToast(editId ? "✅ खर्च विवरण सच्याइयो!" : `✅ ${entries.length} सामान लाइभ सेभ भयो!`);
+    }
+
+    async function handleDeleteExpense(id) {
+      if (!confirm("के यो खर्च विवरण हटाउन पक्का हुनुहुन्छ?")) return;
+      if (getApiUrl()) { if (!(await cloudPost({ action: "deleteExpense", id }))) return; }
+      else { state.expenses = state.expenses.filter(e => e.id !== id); saveLocalState(); }
+      renderAll();
+      showToast("🗑️ खर्च हटाइयो।");
+    }
+
+    // ============================================================
+    // DEPOSITS & SHOPPING CRUD
+    // ============================================================
+    function openDepositModal(mode = "bulk") {
+      const sel = document.getElementById("dep-member");
+      sel.innerHTML = state.config.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+      sel.value = state.config.members.includes(currentUser) ? currentUser : state.config.members[0];
+      document.getElementById("dep-amount").value = "";
+      document.getElementById("dep-date").value = getTodayStr();
+      document.getElementById("dep-note").value = "";
+      setDepositMode(mode);
+      document.getElementById("deposit-modal").classList.add("open");
+    }
+
+    function setDepositMode(mode) {
+      depositMode = mode;
+      document.getElementById("dep-tab-bulk").classList.toggle("active", mode === "bulk");
+      document.getElementById("dep-tab-single").classList.toggle("active", mode === "single");
+      document.getElementById("dep-bulk-info").style.display = mode === "bulk" ? "block" : "none";
+      document.getElementById("dep-single-member-wrap").style.display = mode === "single" ? "block" : "none";
+      document.getElementById("dep-amt-label").textContent = mode === "bulk" ? "प्रति व्यक्ति रकम (रू.) *" : "जम्मा रकम (रू.) *";
+      updateBulkPreview();
+    }
+
+    function updateBulkPreview() {
+      const val = Number(document.getElementById("dep-amount").value || 0);
+      document.getElementById("dep-bulk-preview").textContent =
+        depositMode === "bulk" && val > 0 ? `कमन एकाउन्टमा जम्मा: ${state.config.members.length} जना × ${fmtRs(val)} = ${fmtRs(val * state.config.members.length)}` : "";
+    }
+
+    async function handleSaveDeposit(e) {
+      e.preventDefault();
+      const btn = document.getElementById("save-dep-btn");
+      const amount = Number(document.getElementById("dep-amount").value);
+      const date = document.getElementById("dep-date").value || getTodayStr();
+      const note = document.getElementById("dep-note").value.trim();
+      if (!(amount > 0)) return;
+
+      btn.disabled = true; btn.textContent = "जम्मा हुँदैछ...";
+      const now = new Date().toISOString();
+
+      if (depositMode === "bulk") {
+        const entries = state.config.members.map((member, idx) => ({
+          id: genId("DEP" + idx), date, member, amount,
+          note: note || "पाँचै जना बराबर कोष जम्मा", addedBy: currentUser || "साथी", createdAt: now
+        }));
+        if (getApiUrl()) {
+          if (!(await cloudPost({ action: "addBulkDeposit", entries }))) { btn.disabled = false; btn.textContent = "✅ कोषमा जम्मा गर्नुहोस्"; return; }
+        } else { state.deposits.push(...entries); saveLocalState(); }
+      } else {
+        const entry = {
+          id: genId("DEP"), date, member: document.getElementById("dep-member").value, amount,
+          note: note || "कोष जम्मा", addedBy: currentUser || "साथी", createdAt: now
+        };
+        if (getApiUrl()) {
+          if (!(await cloudPost({ action: "addDeposit", data: entry }))) { btn.disabled = false; btn.textContent = "✅ कोषमा जम्मा गर्नुहोस्"; return; }
+        } else { state.deposits.push(entry); saveLocalState(); }
+      }
+
+      btn.disabled = false; btn.textContent = "✅ कोषमा जम्मा गर्नुहोस्";
+      closeModal("deposit-modal");
+      renderAll();
+      showToast("💰 कमन एकाउन्टमा रकम जम्मा भयो!");
+    }
+
+    async function handleDeleteDeposit(id) {
+      if (!confirm("के यो जम्मा रेकर्ड हटाउन पक्का हुनुहुन्छ?")) return;
+      if (getApiUrl()) { if (!(await cloudPost({ action: "deleteDeposit", id }))) return; }
+      else { state.deposits = state.deposits.filter(d => d.id !== id); saveLocalState(); }
+      renderAll();
+      showToast("🗑️ जम्मा रेकर्ड हटाइयो।");
+    }
+
+    async function handleAddShopping(e) {
+      e.preventDefault();
+      const item = document.getElementById("shop-item").value.trim();
+      if (!item) return;
+      const entry = {
+        id: genId("SHP"), item, qty: document.getElementById("shop-qty").value.trim(),
+        estPrice: Number(document.getElementById("shop-est").value || 0),
+        addedBy: currentUser || "साथी", createdAt: new Date().toISOString()
+      };
+      if (getApiUrl()) { if (!(await cloudPost({ action: "addShopping", data: entry }))) return; }
+      else { state.shopping.push(entry); saveLocalState(); }
+      document.getElementById("shop-item").value = "";
+      document.getElementById("shop-qty").value = "";
+      document.getElementById("shop-est").value = "";
+      renderShopping();
+      showToast("📝 सामान लिस्टमा थपियो!");
+    }
+
+    function buyFromShopping(id) {
+      const item = state.shopping.find(s => s.id === id);
+      if (item) openExpenseModal(item);
+    }
+
+    async function handleDeleteShopping(id) {
+      if (getApiUrl()) { if (!(await cloudPost({ action: "deleteShopping", id }))) return; }
+      else { state.shopping = state.shopping.filter(s => s.id !== id); saveLocalState(); }
+      renderShopping();
+      showToast("🗑️ लिस्टबाट हटाइयो।");
+    }
+
+    // ============================================================
+    // SETTINGS, WHATSAPP DIRECT SHARE & EXPORT
+    // ============================================================
+    function openSettingsModal(tab = "general") {
+      document.getElementById("cfg-flat-name").value = state.config.flatName || "";
+      document.getElementById("cfg-low-limit").value = state.config.lowBalanceLimit ?? 1000;
+      document.getElementById("cfg-members-wrap").innerHTML = state.config.members.map((m, i) => `
+        <div class="pin-edit-row">
+          <input type="text" id="cfg-m${i}" class="input" required value="${esc(m)}" placeholder="साथी ${i+1}" />
+          <input type="text" id="cfg-p${i}" class="input" required maxlength="8" value="${esc(state.config.pins[m] || `${i+1}${i+1}${i+1}${i+1}`)}" placeholder="पिन" />
+        </div>
+      `).join("");
+      const curUrl = getApiUrl();
+      document.getElementById("cloud-api-url").value = curUrl;
+      document.getElementById("share-link-box").style.display = curUrl ? "block" : "none";
+      setSettingsTab(tab);
+      document.getElementById("settings-modal").classList.add("open");
+    }
+
+    function setSettingsTab(tab) {
+      document.getElementById("set-tab-general").classList.toggle("active", tab === "general");
+      document.getElementById("set-tab-cloud").classList.toggle("active", tab === "cloud");
+      document.getElementById("settings-general-pane").style.display = tab === "general" ? "block" : "none";
+      document.getElementById("settings-cloud-pane").style.display = tab === "cloud" ? "block" : "none";
+    }
+
+    async function handleSaveConfig(e) {
+      e.preventDefault();
+      const oldMembers = [...state.config.members];
+      const newMembers = [];
+      const newPins = {};
+      const map = {};
+      for (let i = 0; i < oldMembers.length; i++) {
+        const name = document.getElementById("cfg-m" + i).value.trim() || oldMembers[i];
+        const pin = document.getElementById("cfg-p" + i).value.trim() || "1234";
+        newMembers.push(name);
+        newPins[name] = pin;
+        if (oldMembers[i] !== name) map[oldMembers[i]] = name;
+      }
+
+      // Preserve meal statuses under renamed members
+      const newMealStatus = {};
+      oldMembers.forEach((oldM, i) => {
+        newMealStatus[newMembers[i]] = (state.config.meals && state.config.meals.status && state.config.meals.status[oldM]) || "home";
+      });
+
+      const newCfg = {
+        ...state.config,
+        flatName: document.getElementById("cfg-flat-name").value.trim() || "हाम्रो फ्ल्याट",
+        lowBalanceLimit: Number(document.getElementById("cfg-low-limit").value || 0),
+        members: newMembers,
+        pins: newPins,
+        meals: { date: getTodayStr(), status: newMealStatus }
+      };
+      const curIdx = oldMembers.indexOf(currentUser);
+      if (curIdx !== -1) { currentUser = newMembers[curIdx]; localStorage.setItem(STORAGE_KEYS.USER, currentUser); }
+
+      const btn = document.getElementById("save-cfg-btn");
+      btn.disabled = true; btn.textContent = "सेभ हुँदैछ...";
+      if (getApiUrl()) {
+        if (!(await cloudPost({ action: "updateConfig", data: newCfg }))) {
+          btn.disabled = false; btn.textContent = "💾 सेटिङ सेभ गर्नुहोस्"; return;
+        }
+      } else {
+        state.deposits.forEach(d => { if (map[d.member]) d.member = map[d.member]; if (map[d.addedBy]) d.addedBy = map[d.addedBy]; });
+        state.expenses.forEach(ex => { if (map[ex.spentBy]) ex.spentBy = map[ex.spentBy]; if (map[ex.addedBy]) ex.addedBy = map[ex.addedBy]; });
+        state.shopping.forEach(s => { if (map[s.addedBy]) s.addedBy = map[s.addedBy]; });
+        state.config = newCfg;
+        saveLocalState();
+      }
+      btn.disabled = false; btn.textContent = "💾 सेटिङ सेभ गर्नुहोस्";
+      closeModal("settings-modal");
+      renderLoginScreen();
+      renderAll();
+      showToast("✅ सेटिङ अपडेट भयो!");
+    }
+
+    async function saveCloudUrl() {
+      const url = document.getElementById("cloud-api-url").value.trim();
+      if (!url.startsWith("https://script.google.com/")) { showToast("❌ मान्य Google Apps Script URL हाल्नुहोस्।"); return; }
+      localStorage.setItem(STORAGE_KEYS.API_URL, url);
+      document.getElementById("share-link-box").style.display = "block";
+      if (await syncFromCloud(true)) closeModal("settings-modal");
+    }
+
+    function disconnectCloud() {
+      if (!confirm("के क्लाउड सिंक हटाउने?")) return;
+      localStorage.removeItem(STORAGE_KEYS.API_URL);
+      document.getElementById("cloud-api-url").value = "";
+      document.getElementById("share-link-box").style.display = "none";
+      setSyncBadge("", "लोकल");
+      renderLoginScreen();
+    }
+
+    function copyShareLink() {
+      const apiUrl = getApiUrl();
+      if (!apiUrl) return;
+      const text = window.location.protocol.startsWith("http")
+        ? `${window.location.origin + window.location.pathname}?api=${encodeURIComponent(apiUrl)}`
+        : apiUrl;
+      navigator.clipboard.writeText(text).then(() => showToast("📲 साथीलाई पठाउने लिंक कपी भयो!"));
+    }
+
+    function buildWhatsAppReportText() {
+      const { month, expenses, deposits } = getFilteredPeriodData();
+      const st = computeStats(expenses, deposits);
+      const today = getTodayStr();
+      const eating = state.config.members.filter(m => (state.config.meals.status[m] || "home") === "home").length;
+      const lines = [
+        `🏠 *${state.config.flatName}*`,
+        `📅 अवधि: ${month === "ALL" ? "सबै समय" : month} (${today})`,
+        `━━━━━━━━━━━━━━`,
+        `🏦 जम्मा कोष: ${fmtRs(st.totalDeposits)}`,
+        `🛒 जम्मा खर्च: ${fmtRs(st.totalExpenses)}`,
+        `💵 बाँकी रकम (कमन): *${fmtRs(st.cashInFund)}*`,
+        `👥 प्रति व्यक्ति भाग: ${fmtRs(st.perPersonShare)}`,
+        `🍽️ आज खाना खाने: ${eating}/${state.config.members.length} जना`,
+        `━━━━━━━━━━━━━━`,
+        `*५ साथीको हिसाब:*`
+      ];
+      state.config.members.forEach(name => {
+        const m = st.byMember[name] || { deposited: 0, totalSpent: 0, netStanding: 0 };
+        lines.push(`• ${name}: जम्मा ${fmtRs(m.deposited)} | खर्च ${fmtRs(m.totalSpent)}`);
+      });
+      if (st.transfers.length) {
+        lines.push(`━━━━━━━━━━━━━━`, `*🤝 हिसाब फरफारक:*`);
+        st.transfers.forEach(t => lines.push(`• ${t.from} ➔ ${t.to}: ${fmtRs(t.amount)}`));
+      }
+      return lines.join("\n");
+    }
+
+    function copyWhatsAppReport() {
+      navigator.clipboard.writeText(buildWhatsAppReportText())
+        .then(() => showToast("📋 रिपोर्ट कपी भयो!"));
+    }
+
+    function shareToWhatsApp() {
+      const text = buildWhatsAppReportText();
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    function exportCSV() {
+      const { expenses } = getFilteredPeriodData();
+      const header = ["Date", "Item", "Amount", "Category", "Bought By", "Source", "Note", "Logged By"];
+      const rows = expenses.map(e => [
+        e.date, e.item, e.amount, e.category, e.spentBy,
+        e.source === "personal" ? "Personal" : "Common Fund", e.note || "", e.addedBy || ""
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const blob = new Blob(["\uFEFF" + [header.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `flat-hisab-${getTodayStr()}.csv`;
+      a.click();
+      showToast("📥 CSV फाइल डाउनलोड भयो!");
+    }
+
+    // ============================================================
+    // INIT
+    // ============================================================
+    (async function init() {
+      renderLoginScreen();
+      renderAll();
+      if (getApiUrl()) await syncFromCloud(false);
+      else setSyncBadge("", "लोकल");
+      startAutoSync();
+    })();
+  </script>
+</body>
+</html>
